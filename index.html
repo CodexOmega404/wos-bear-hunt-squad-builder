@@ -471,8 +471,12 @@
   .troops-label { margin: 0 0 5px; font-size: 12px; font-weight: 700; color: var(--ink-muted); }
   .troops { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 0; padding: 10px 4px; background: var(--surface-alt); border-radius: var(--radius-sm); text-align: center; }
   .troops dd { margin: 0; font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; }
-  .squad.empty { background: transparent; box-shadow: none; border-style: dashed; }
-  .squad.empty p { margin: 6px 0 0; font-size: 13px; color: var(--ink-muted); }
+  /* Every card lines up its troop box at the bottom, with or without heroes */
+  .squad { display: flex; flex-direction: column; }
+  .squad .troops-label { margin-top: auto; }
+  .squad.empty .trio { margin-bottom: 6px; }
+  .squad.empty .portrait.none { opacity: 0.55; }
+  .squad.empty .why { min-height: 36px; margin: 0 0 12px; font-size: 12.5px; line-height: 18px; text-align: center; color: var(--ink-muted); }
 
   .bench { display: flex; flex-wrap: wrap; gap: 8px; }
   .bench span { display: inline-flex; align-items: center; gap: 7px; padding-block: 4px; padding-inline: 4px 11px; border: 1px solid var(--border); border-radius: 999px; background: var(--bg); font-size: 12.5px; font-weight: 600; }
@@ -574,7 +578,6 @@
   .reference-note p { margin: 0 0 10px; line-height: 1.5; }
   .reference-note .card-title { color: inherit; }
   .reference-steps { display: flex; flex-wrap: wrap; gap: 8px; }
-  .squad.empty .troops-label { margin-top: 12px; }
 
   /* Troop ratio choices */
   .ratio-tray { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
@@ -1476,6 +1479,9 @@ const STRINGS = {
     ? `<img class="portrait" src="data:image/webp;base64,${PORTRAITS[name]}" alt="" width="112" height="112">`
     : '<span class="portrait none" aria-hidden="true">?</span>');
 
+  /* Stands in for a hero in a squad that sends troops only */
+  const EMPTY_PORTRAIT = '<span class="portrait none" aria-hidden="true"><svg viewBox="0 0 24 24" width="44" height="44" fill="currentColor"><circle cx="12" cy="8" r="4.5"/><path d="M3 21c0-4.6 4-7 9-7s9 2.4 9 7z"/></svg></span>';
+
   function troopsHtml(slot, setup) {
     const capacity = slot === 0 ? setup.mainCap : setup.joinerCap;
     const counts = capacity ? troopCounts(capacity, setup) : null;
@@ -1493,7 +1499,12 @@ const STRINGS = {
         missing: t(squad.leader === 'Jeronimo' && !state.setup.useJeronimo ? 'rOff' : state.setup.mode === 'basic' ? 'rMissingB' : 'rMissing', { h: squad.leader }),
         stars: t('rStars', { h: squad.leader, m: num(state.setup.minStar), s: num((state.numbers[squad.leader] || {}).star || 0) })
       }[squad.reason];
-      return `<article class="card squad empty">${top}<p><b>${t('noHeroes')}</b> ${why}</p>${troopsHtml(slot, setup)}</article>`;
+      return `<article class="card squad empty${slot === 0 ? ' main' : ''}">
+        ${top}
+        <ol class="trio">${[1, 2, 3].map(n => `<li><span class="slot-tag">${t(`slot${n}`)}</span>${EMPTY_PORTRAIT}</li>`).join('')}</ol>
+        <p class="why"><b>${t('noHeroes')}</b> ${why}</p>
+        ${troopsHtml(slot, setup)}
+      </article>`;
     }
     return `<article class="card squad${slot === 0 ? ' main' : ''}">
       ${top}
