@@ -92,27 +92,34 @@ async function checkWidth(browser, base, width) {
     if (await page.locator('.squad.empty .troops dd').count() !== 6) problems.push(`${where}: a squad without heroes has no troop numbers`);
     await look('squads');
     await tab('setup');
-    /* Ready-made ratios fill the boxes, and typing moves to Build-Your-Own */
+    /* Ready-made ratios are locked. Build-Your-Own opens all three boxes, and only a total of 100% is used */
     const ratio = () => page.evaluate(() => {
       const { infantry, lancer } = JSON.parse(localStorage.getItem('wos_bear_trap_squads_v1')).setup;
-      return `${document.querySelector('.ratio-btn.active').dataset.ratio} ${infantry} ${lancer}`;
+      const boxes = ['pct-inf', 'pct-lan', 'pct-mar'].map(id => document.getElementById(id));
+      return `${document.querySelector('.ratio-btn.active').dataset.ratio} ${infantry} ${lancer} ${boxes.map(b => (b.readOnly ? 'locked' : 'open')).join(' ')}`;
     });
     const expectRatio = async want => { const got = await ratio(); if (got !== want) problems.push(`${where}: ratio is ${got}, not ${want}`); };
-    await expectRatio('best 100 100');
+    await expectRatio('best 100 100 locked locked locked');
     await page.click('[data-ratio="great"]');
-    await expectRatio('great 500 500');
+    await expectRatio('great 500 500 locked locked locked');
     await page.click('[data-ratio="good"]');
-    await expectRatio('good 1000 1000');
+    await expectRatio('good 1000 1000 locked locked locked');
     await look('ratios');
     await page.click('[data-ratio="own"]');
-    await expectRatio('own 1000 1000');
+    await expectRatio('own 1000 1000 open open open');
     await page.fill('#pct-inf', '3');
-    await page.fill('#pct-lan', '7');
-    await expectRatio('own 300 700');
-    await page.fill('#pct-inf', '60');
-    await page.fill('#pct-lan', '60');
-    if (!await page.isVisible('#setup-error')) problems.push(`${where}: no error above 100%`);
+    await page.fill('#pct-lan', '7.5');
+    await expectRatio('own 1000 1000 open open open'); // 3 + 7.5 + 80 is not 100, so the last good ratio stays
+    if (await page.locator('#ratio-total.error').count() !== 1) problems.push(`${where}: no error for a wrong total`);
     await look('setup');
+    await page.fill('#pct-mar', '89.5');
+    await expectRatio('own 300 750 open open open');
+    if (await page.locator('#ratio-total.error').count()) problems.push(`${where}: error on a total of 100%`);
+    await page.fill('#pct-inf', '');
+    if (!await page.isVisible('#setup-error')) problems.push(`${where}: no error for an empty percentage`);
+    await page.click('[data-ratio="best"]');
+    await expectRatio('best 100 100 locked locked locked');
+    if (await page.isVisible('#setup-error') || await page.isVisible('#ratio-total')) problems.push(`${where}: old error stays after picking a ready-made ratio`);
     await page.click('#reset-setup');
     await tab('heroes');
 
