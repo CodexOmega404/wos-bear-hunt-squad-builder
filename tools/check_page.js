@@ -22,6 +22,9 @@ async function checkWidth(browser, base, width) {
   page.on('pageerror', error => problems.push(`${width}px: ${error.message}`));
   await page.goto(base);
   await page.evaluate(() => document.fonts.ready);
+  if (!await page.isVisible('#lang-body')) problems.push(`${width}px: a first-time visitor is not asked for a language`);
+  if (shots) await page.screenshot({ path: path.join(shots, `first-${width}.png`) });
+  await page.click('#modal-ok');
   let expected = null;
   for (const lang of LANGS) {
     const where = `${lang} ${width}px`;
@@ -145,11 +148,41 @@ async function checkWidth(browser, base, width) {
   await context.close();
 }
 
+/* The language popup: first visit only, in the browser's language, and never where saving is blocked */
+async function checkFirstVisit(browser, base) {
+  const asked = page => page.isVisible('#lang-body');
+  const say = (ok, text) => { if (!ok) problems.push(`first visit: ${text}`); };
+  for (const [locale, code] of [['ko-KR', 'ko'], ['ar-EG', 'ar'], ['nl-NL', 'en']]) {
+    const context = await browser.newContext({ locale });
+    const page = await context.newPage();
+    await page.goto(base);
+    say(await asked(page) && await page.getAttribute('.lang-option-card.active', 'data-lang') === code, `${locale} does not preselect ${code}`);
+    await page.reload();
+    say(await asked(page), `${locale} is not asked again after leaving without an answer`);
+    if (code === 'ko') await page.click('[data-lang="fr"]'); else if (code === 'ar') await page.keyboard.press('Escape'); else await page.click('#modal-ok');
+    say(!await asked(page), `${locale} popup stays open`);
+    await page.reload();
+    say(!await asked(page), `${locale} is asked again after answering`);
+    say(await page.evaluate(() => document.documentElement.lang) === (code === 'ko' ? 'fr' : code), `${locale} choice is lost`);
+    await context.close();
+  }
+  const context = await browser.newContext();
+  await context.addInitScript(() => Object.defineProperty(window, 'localStorage', { get() { throw new Error('blocked'); } }));
+  const page = await context.newPage();
+  page.on('pageerror', error => problems.push(`saving blocked: ${error.message}`));
+  await page.goto(base);
+  say(!await asked(page), 'asked although saving is blocked');
+  await page.click('#open-lang');
+  await page.click('[data-lang="de"]');
+  say(await page.evaluate(() => document.documentElement.lang) === 'de', 'language button fails when saving is blocked');
+  await context.close();
+}
+
 (async () => {
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
   const base = `http://127.0.0.1:${server.address().port}/`;
   const browser = await chromium.launch();
-  await Promise.all([320, 390, 1200].map(width => checkWidth(browser, base, width)));
+  await Promise.all([...[320, 390, 1200].map(width => checkWidth(browser, base, width)), checkFirstVisit(browser, base)]);
   await browser.close();
   server.close();
   problems.slice(0, 40).forEach(p => console.log('PROBLEM:', p));

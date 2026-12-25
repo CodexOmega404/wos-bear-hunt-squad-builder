@@ -23,7 +23,7 @@ Until someone enters heroes, the Squads tab shows a labelled example: XPRO's squ
 
 ## Languages
 
-The 12 languages of the event guide are in `STRINGS`. Hero names stay in English. The translations have not been reviewed by native speakers.
+The 12 languages of the event guide are in `STRINGS`. The first visit asks for a language, unless the browser blocks saving. The choice is shared with the event guide. Hero names stay in English. The translations have not been reviewed by native speakers.
 
 To add a hero, add a line to `ROSTER` and a portrait to `PORTRAITS` in `index.html`. The portraits are game artwork that belongs to Century Games or its licensors.
 
