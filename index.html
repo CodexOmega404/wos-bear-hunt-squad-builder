@@ -568,6 +568,14 @@
   @media (max-width: 380px) {
     .review-edit .star-pick, .review-edit input { grid-column: 1 / -1; }
   }
+
+  /* Reference squads */
+  .view-tray { margin-bottom: 12px; }
+  .squad-tags { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
+  .reference-note p { margin: 0 0 10px; line-height: 1.5; }
+  .reference-note .card-title { color: inherit; }
+  .reference-steps { display: flex; flex-wrap: wrap; gap: 8px; }
+  .squad.empty .troops-label { margin-top: 12px; }
 </style>
 </head>
 <body>
@@ -603,6 +611,18 @@
 
     <!-- SQUADS -->
     <section id="tab-squads" class="hidden">
+      <div class="mode-tray view-tray" role="group" id="view-tray">
+        <button type="button" class="mode-btn" data-view="mine" data-t="viewMine"></button>
+        <button type="button" class="mode-btn" data-view="reference" data-t="viewRef"></button>
+      </div>
+      <div class="notice reference-note hidden" id="reference-note">
+        <h2 data-t="refT" class="card-title"></h2>
+        <p data-t="refD"></p>
+        <div class="reference-steps">
+          <button type="button" class="btn btn-green" data-go="heroes">1. <span data-t="tabHeroes"></span></button>
+          <button type="button" class="btn" data-go="setup">2. <span data-t="tabSetup"></span></button>
+        </div>
+      </div>
       <div class="card hidden" id="squads-empty">
         <h2 data-t="emptyT" class="card-title"></h2>
         <p data-t="emptyD" class="card-desc"></p>
@@ -757,6 +777,18 @@ const DEFAULT_SETUP = {
   joinerCap: 140000,
   mainCap: null
 };
+
+/* The example on the Squads tab: XPRO's line-ups for the Bear Trap 1 team, shown with the default troop numbers.
+   Leader first, one line per squad. An empty line is a squad that sends troops only. */
+const REFERENCE = [
+  ['Mia', 'Hector', 'Bradley'],
+  ['Jessie', 'Gatot', 'Gwen'],
+  ['Jasser', 'Wu Ming', 'Renee'],
+  ['Seo-yoon', 'Edith', 'Norah'],
+  ['Reina', 'Ahmose', 'Lynn'],
+  ['Hendrik', 'Logan', 'Sonya'],
+  []
+];
 
 const typeOf = name => ROSTER.find(h => h.name === name).type;
 
@@ -1033,7 +1065,7 @@ const STRINGS = {
     heroT: 'Hero power and stars',
     all: 'All', paste: 'Paste a list', copyNums: 'Copy my numbers', clear: 'Clear all', see: 'See my squads', showing: 'Show heroes',
     leadT: 'Squad leaders', leadD: 'Leaders are fixed. Every other place goes to your strongest free hero of the right type, starting with the main rally.',
-    minStar: 'Lowest stars for a joiner leader', minStarN: 'A leader below this joins the support heroes instead, and that squad stays empty.',
+    minStar: 'Lowest stars for a joiner leader', minStarN: 'A leader below this joins the support heroes instead, and that squad sends troops only.',
     useJ: 'Use Jeronimo?', yes: 'Yes, if I own this hero', no: 'No, leave this hero out', jNote: 'This changes heroes only, not troop numbers.',
     troopT: 'Troop numbers', troopD: 'All squads use the same ratio. Infantry and Lancer round up, and Marksman fills the rest.',
     capJ: 'Troops per joiner march', capM: 'Troops in your main rally march (optional)', capMph: 'Blank shows %', reset: 'Reset leaders and troops',
@@ -1048,7 +1080,7 @@ const STRINGS = {
     ePower: 'Power must be a number, 0 or more.', ePct: 'Percentages must be from 0 to 100.', eSum: 'Infantry and Lancer cannot add up to more than 100%.', eCap: 'Troops must be from 1 to {n}.', eLast: 'The last valid number is still in use.',
     okReset: 'Leaders and troops reset', okSquads: 'Squads copied', okNums: 'Numbers copied. Paste them into a note to keep them safe.', copyFail: 'Copying is blocked in this browser',
     impNone: 'Nothing to read yet. Each line needs a hero name with stars or power.', impDone: 'Heroes updated: {n}', cleared: 'Hero numbers cleared',
-    txtHead: 'Bear Trap squads (leader first)', txtTroops: 'Joiner troops', langTitle: 'Choose Your Language', langDesc: 'You can switch anytime from the top bar.', langPick: 'Select language', recommended: 'Recommended', langDone: 'Language switched to English', basic: 'Basic', advanced: 'Advanced', basicN: 'Stars only', advancedN: 'Stars and power', basicD: 'Tap the star level of each hero you own. Tap the same star again to clear it. Heroes without stars are never placed in a squad.', advancedD: 'Set stars and type the power of each hero you own, as {x} or {y}. Heroes without a power are never placed in a squad.', savedN: 'Numbers are saved on this device only.', estimate: 'Estimate: Basic mode ranks heroes by stars, then by newer generation. For squads based on your real strength, use Advanced mode and enter power.', rMissingB: 'No stars set for {h}.', nMainB: 'Your main rally has no leader. Set the stars of {h}, or choose another leader in Setup.', modeL: 'How to enter heroes', revT: 'Check your list', revD: 'Nothing is saved until you press the green button. Heroes not in this list keep their numbers.', tOk: 'Matched', tFix: 'Corrected from “{h}”', tPick: 'Choose the hero', tDup: 'Listed twice', tNum: 'Check the numbers', skip: 'Skip this line', skipped: 'Skipped', useN: 'Save heroes: {n}', back: 'Back', noNums: 'Lines without numbers, not used: {n}', revFix: 'Fix or skip the lines marked in red first.', revNone: 'Every line is skipped, so there is nothing to save.', change: 'Change', swapN: 'If you pick a hero who already leads another squad, the two squads swap leaders.', nav: 'Main sections'
+    txtHead: 'Bear Trap squads (leader first)', txtTroops: 'Joiner troops', langTitle: 'Choose Your Language', langDesc: 'You can switch anytime from the top bar.', langPick: 'Select language', recommended: 'Recommended', langDone: 'Language switched to English', basic: 'Basic', advanced: 'Advanced', basicN: 'Stars only', advancedN: 'Stars and power', basicD: 'Tap the star level of each hero you own. Tap the same star again to clear it. Heroes without stars are never placed in a squad.', advancedD: 'Set stars and type the power of each hero you own, as {x} or {y}. Heroes without a power are never placed in a squad.', savedN: 'Numbers are saved on this device only.', estimate: 'Estimate: Basic mode ranks heroes by stars, then by newer generation. For squads based on your real strength, use Advanced mode and enter power.', rMissingB: 'No stars set for {h}.', nMainB: 'Your main rally has no leader. Set the stars of {h}, or choose another leader in Setup.', modeL: 'How to enter heroes', revT: 'Check your list', revD: 'Nothing is saved until you press the green button. Heroes not in this list keep their numbers.', tOk: 'Matched', tFix: 'Corrected from “{h}”', tPick: 'Choose the hero', tDup: 'Listed twice', tNum: 'Check the numbers', skip: 'Skip this line', skipped: 'Skipped', useN: 'Save heroes: {n}', back: 'Back', noNums: 'Lines without numbers, not used: {n}', revFix: 'Fix or skip the lines marked in red first.', revNone: 'Every line is skipped, so there is nothing to save.', change: 'Change', swapN: 'If you pick a hero who already leads another squad, the two squads swap leaders.', noHeroes: 'Send troops only, without heroes.', viewMine: 'My squads', viewRef: 'Reference squads', refTag: 'Reference', refT: "Reference only: XPRO's setup for the Bear Trap 1 team", refD: 'This example shows what your squads will look like. These are not your heroes. To build your own squads, enter your heroes in Hero Power, then check your leaders and troops in Setup.', nav: 'Main sections'
   },
   ko: {
     locale: 'ko-KR', eyebrow: 'State 2931 • AVG 연맹', title: '곰 사냥 함정 부대 편성기',
@@ -1060,7 +1092,7 @@ const STRINGS = {
     heroT: '영웅 전투력과 별',
     all: '전체', paste: '목록 붙여넣기', copyNums: '내 숫자 복사', clear: '모두 지우기', see: '내 부대 보기', showing: '영웅 표시',
     leadT: '부대 리더', leadD: '리더는 고정됩니다. 나머지 자리는 메인 집결부터 순서대로, 병종이 맞는 남은 영웅 중 가장 강한 영웅이 채웁니다.',
-    minStar: '참여 부대 리더의 최소 별', minStarN: '이보다 낮은 리더는 지원 영웅으로 이동하고 그 부대는 비워 둡니다.',
+    minStar: '참여 부대 리더의 최소 별', minStarN: '이보다 낮은 리더는 지원 영웅으로 이동하고 그 부대는 병력만 보냅니다.',
     useJ: 'Jeronimo를 사용할까요?', yes: '예, 보유한 경우 사용', no: '아니요, 제외', jNote: '영웅만 바뀌고 병력 수는 바뀌지 않습니다.',
     troopT: '병력 수', troopD: '모든 부대가 같은 비율을 사용합니다. 방패병과 창병은 올림하고 나머지는 궁병으로 채웁니다.',
     capJ: '참여 부대당 병력', capM: '메인 집결 부대의 병력(선택)', capMph: '비우면 %로 표시', reset: '리더와 병력 초기화',
@@ -1075,7 +1107,7 @@ const STRINGS = {
     ePower: '전투력은 0 이상의 숫자여야 합니다.', ePct: '비율은 0에서 100 사이여야 합니다.', eSum: '방패병과 창병의 합은 100%를 넘을 수 없습니다.', eCap: '병력은 1에서 {n} 사이여야 합니다.', eLast: '마지막으로 올바르게 입력한 값이 계속 사용됩니다.',
     okReset: '리더와 병력을 초기화했습니다', okSquads: '부대를 복사했습니다', okNums: '숫자를 복사했습니다. 메모에 붙여넣어 보관하세요.', copyFail: '이 브라우저에서는 복사할 수 없습니다',
     impNone: '읽을 내용이 없습니다. 각 줄에 영웅 이름과 별 또는 전투력이 필요합니다.', impDone: '업데이트한 영웅: {n}', cleared: '영웅 숫자를 지웠습니다',
-    txtHead: '곰 사냥 함정 부대(리더가 첫 번째)', txtTroops: '참여 부대 병력', langTitle: '언어를 선택하세요', langDesc: '상단 버튼에서 언제든 변경할 수 있습니다.', langPick: '언어 선택', recommended: '추천', langDone: '언어가 한국어로 변경되었습니다', basic: '기본', advanced: '고급', basicN: '별만 입력', advancedN: '별과 전투력 입력', basicD: '보유한 영웅의 별 등급을 누르세요. 같은 별을 다시 누르면 지워집니다. 별이 없는 영웅은 부대에 편성되지 않습니다.', advancedD: '보유한 영웅의 별을 선택하고 전투력을 {x} 또는 {y} 형식으로 입력하세요. 전투력이 없는 영웅은 부대에 편성되지 않습니다.', savedN: '숫자는 이 기기에만 저장됩니다.', estimate: '추정 결과: 기본 모드는 별이 높은 순, 그다음 최신 세대 순으로 영웅 순위를 정합니다. 실제 강함에 맞는 부대를 보려면 고급 모드에서 전투력을 입력하세요.', rMissingB: '별이 설정되지 않았습니다: {h}.', nMainB: '메인 집결에 리더가 없습니다. {h}의 별을 설정하거나 설정에서 다른 리더를 선택하세요.', modeL: '영웅 입력 방식', revT: '목록을 확인하세요', revD: '초록색 버튼을 누르기 전에는 저장되지 않습니다. 이 목록에 없는 영웅의 숫자는 그대로 유지됩니다.', tOk: '일치', tFix: '“{h}”에서 수정됨', tPick: '영웅을 선택하세요', tDup: '중복됨', tNum: '숫자를 확인하세요', skip: '이 줄 건너뛰기', skipped: '건너뜀', useN: '영웅 저장: {n}', back: '뒤로', noNums: '숫자가 없어 사용하지 않은 줄: {n}', revFix: '빨간색으로 표시된 줄을 먼저 고치거나 건너뛰세요.', revNone: '모든 줄을 건너뛰어 저장할 내용이 없습니다.', change: '변경', swapN: '이미 다른 부대를 이끄는 영웅을 선택하면 두 부대의 리더가 서로 바뀝니다.', nav: '주요 메뉴'
+    txtHead: '곰 사냥 함정 부대(리더가 첫 번째)', txtTroops: '참여 부대 병력', langTitle: '언어를 선택하세요', langDesc: '상단 버튼에서 언제든 변경할 수 있습니다.', langPick: '언어 선택', recommended: '추천', langDone: '언어가 한국어로 변경되었습니다', basic: '기본', advanced: '고급', basicN: '별만 입력', advancedN: '별과 전투력 입력', basicD: '보유한 영웅의 별 등급을 누르세요. 같은 별을 다시 누르면 지워집니다. 별이 없는 영웅은 부대에 편성되지 않습니다.', advancedD: '보유한 영웅의 별을 선택하고 전투력을 {x} 또는 {y} 형식으로 입력하세요. 전투력이 없는 영웅은 부대에 편성되지 않습니다.', savedN: '숫자는 이 기기에만 저장됩니다.', estimate: '추정 결과: 기본 모드는 별이 높은 순, 그다음 최신 세대 순으로 영웅 순위를 정합니다. 실제 강함에 맞는 부대를 보려면 고급 모드에서 전투력을 입력하세요.', rMissingB: '별이 설정되지 않았습니다: {h}.', nMainB: '메인 집결에 리더가 없습니다. {h}의 별을 설정하거나 설정에서 다른 리더를 선택하세요.', modeL: '영웅 입력 방식', revT: '목록을 확인하세요', revD: '초록색 버튼을 누르기 전에는 저장되지 않습니다. 이 목록에 없는 영웅의 숫자는 그대로 유지됩니다.', tOk: '일치', tFix: '“{h}”에서 수정됨', tPick: '영웅을 선택하세요', tDup: '중복됨', tNum: '숫자를 확인하세요', skip: '이 줄 건너뛰기', skipped: '건너뜀', useN: '영웅 저장: {n}', back: '뒤로', noNums: '숫자가 없어 사용하지 않은 줄: {n}', revFix: '빨간색으로 표시된 줄을 먼저 고치거나 건너뛰세요.', revNone: '모든 줄을 건너뛰어 저장할 내용이 없습니다.', change: '변경', swapN: '이미 다른 부대를 이끄는 영웅을 선택하면 두 부대의 리더가 서로 바뀝니다.', noHeroes: '영웅 없이 병력만 보내세요.', viewMine: '내 부대', viewRef: '참고용 부대', refTag: '참고용', refT: '참고용: 곰 사냥 함정 1팀을 위한 XPRO의 편성', refD: '내 부대가 어떻게 표시되는지 보여 주는 예시이며, 내 영웅이 아닙니다. 내 부대를 만들려면 영웅 전투력에 영웅을 입력한 다음 설정에서 리더와 병력을 확인하세요.', nav: '주요 메뉴'
   },
   zh: {
     locale: 'zh-CN', eyebrow: '2931区 • AVG 联盟', title: '猎熊陷阱编队工具',
@@ -1087,7 +1119,7 @@ const STRINGS = {
     heroT: '英雄战力与星级',
     all: '全部', paste: '粘贴列表', copyNums: '复制我的数据', clear: '全部清除', see: '查看我的编队', showing: '显示英雄',
     leadT: '队长', leadD: '队长固定不变。其余位置从主集结开始，依次由对应兵种中最强的空闲英雄填补。',
-    minStar: '参与队伍队长的最低星级', minStarN: '低于此星级的队长会转为辅助英雄，该队伍则保持空缺。',
+    minStar: '参与队伍队长的最低星级', minStarN: '低于此星级的队长会转为辅助英雄，该队伍只派兵力。',
     useJ: '使用 Jeronimo？', yes: '是，如果我拥有该英雄', no: '否，不使用该英雄', jNote: '只影响英雄，不影响兵力。',
     troopT: '兵力', troopD: '所有队伍使用相同比例。盾兵和矛兵向上取整，其余由射手补足。',
     capJ: '每支参与队伍的兵力', capM: '主集结队伍的兵力（选填）', capMph: '留空则显示 %', reset: '重置队长和兵力',
@@ -1102,7 +1134,7 @@ const STRINGS = {
     ePower: '战力必须是大于或等于 0 的数字。', ePct: '百分比必须在 0 到 100 之间。', eSum: '盾兵和矛兵合计不能超过 100%。', eCap: '兵力必须在 1 到 {n} 之间。', eLast: '目前仍使用上一次的有效数值。',
     okReset: '已重置队长和兵力', okSquads: '已复制编队', okNums: '已复制数据。请粘贴到备忘录中保存。', copyFail: '此浏览器禁止复制',
     impNone: '没有可读取的内容。每行需要英雄名称以及星级或战力。', impDone: '已更新英雄：{n}', cleared: '已清除英雄数据',
-    txtHead: '猎熊陷阱编队（队长在前）', txtTroops: '参与队伍兵力', langTitle: '选择您的语言', langDesc: '可随时在顶部栏切换。', langPick: '选择语言', recommended: '推荐', langDone: '语言已切换为简体中文', basic: '基础', advanced: '高级', basicN: '仅星级', advancedN: '星级和战力', basicD: '点选您拥有的每位英雄的星级，再次点击同一颗星可清除。没有星级的英雄不会被编入队伍。', advancedD: '为您拥有的每位英雄设置星级并输入战力，格式为 {x} 或 {y}。没有战力的英雄不会被编入队伍。', savedN: '数据仅保存在此设备上。', estimate: '估算结果：基础模式先按星级、再按较新的世代为英雄排序。如需按真实强度编队，请使用高级模式并输入战力。', rMissingB: '未设置 {h} 的星级。', nMainB: '主集结没有队长。请设置 {h} 的星级，或在设置中选择其他队长。', modeL: '英雄输入方式', revT: '核对您的列表', revD: '按下绿色按钮之前不会保存任何内容。不在此列表中的英雄数据保持不变。', tOk: '已匹配', tFix: '已从“{h}”更正', tPick: '请选择英雄', tDup: '重复', tNum: '请检查数字', skip: '跳过此行', skipped: '已跳过', useN: '保存英雄：{n}', back: '返回', noNums: '没有数字而未使用的行：{n}', revFix: '请先修正或跳过标红的行。', revNone: '所有行都已跳过，没有可保存的内容。', change: '更换', swapN: '如果选择的英雄已是其他队伍的队长，两支队伍会互换队长。', nav: '主要栏目'
+    txtHead: '猎熊陷阱编队（队长在前）', txtTroops: '参与队伍兵力', langTitle: '选择您的语言', langDesc: '可随时在顶部栏切换。', langPick: '选择语言', recommended: '推荐', langDone: '语言已切换为简体中文', basic: '基础', advanced: '高级', basicN: '仅星级', advancedN: '星级和战力', basicD: '点选您拥有的每位英雄的星级，再次点击同一颗星可清除。没有星级的英雄不会被编入队伍。', advancedD: '为您拥有的每位英雄设置星级并输入战力，格式为 {x} 或 {y}。没有战力的英雄不会被编入队伍。', savedN: '数据仅保存在此设备上。', estimate: '估算结果：基础模式先按星级、再按较新的世代为英雄排序。如需按真实强度编队，请使用高级模式并输入战力。', rMissingB: '未设置 {h} 的星级。', nMainB: '主集结没有队长。请设置 {h} 的星级，或在设置中选择其他队长。', modeL: '英雄输入方式', revT: '核对您的列表', revD: '按下绿色按钮之前不会保存任何内容。不在此列表中的英雄数据保持不变。', tOk: '已匹配', tFix: '已从“{h}”更正', tPick: '请选择英雄', tDup: '重复', tNum: '请检查数字', skip: '跳过此行', skipped: '已跳过', useN: '保存英雄：{n}', back: '返回', noNums: '没有数字而未使用的行：{n}', revFix: '请先修正或跳过标红的行。', revNone: '所有行都已跳过，没有可保存的内容。', change: '更换', swapN: '如果选择的英雄已是其他队伍的队长，两支队伍会互换队长。', noHeroes: '只派兵力，不带英雄。', viewMine: '我的编队', viewRef: '参考编队', refTag: '参考', refT: '仅供参考：XPRO 为猎熊陷阱 1 队设置的编队', refD: '此示例展示您的编队将如何显示，其中并非您的英雄。要生成自己的编队，请先在“英雄战力”中输入英雄，再到“设置”中确认队长和兵力。', nav: '主要栏目'
   },
   ja: {
     locale: 'ja-JP', eyebrow: 'State 2931 • AVG 同盟', title: '熊罠 部隊編成ツール',
@@ -1114,7 +1146,7 @@ const STRINGS = {
     heroT: '英雄の戦力と星',
     all: 'すべて', paste: 'リストを貼り付け', copyNums: '自分の数値をコピー', clear: 'すべて消去', see: '自分の部隊を見る', showing: '表示する英雄',
     leadT: '部隊リーダー', leadD: 'リーダーは固定です。残りの枠には、メイン集結から順に、兵種が合う空いている英雄のうち最も強い英雄が入ります。',
-    minStar: '参加部隊リーダーに必要な星', minStarN: 'これより低いリーダーはサポート英雄に回り、その部隊は空のままになります。',
+    minStar: '参加部隊リーダーに必要な星', minStarN: 'これより低いリーダーはサポート英雄に回り、その部隊は兵士だけを送ります。',
     useJ: 'Jeronimoを使いますか？', yes: 'はい（所持している場合）', no: 'いいえ、外す', jNote: '変わるのは英雄だけで、兵士数は変わりません。',
     troopT: '兵士数', troopD: 'すべての部隊で同じ比率を使います。盾兵と槍兵は切り上げ、残りを弓兵で埋めます。',
     capJ: '参加部隊ごとの兵士数', capM: 'メイン集結部隊の兵士数（任意）', capMph: '空欄なら%で表示', reset: 'リーダーと兵士数をリセット',
@@ -1129,7 +1161,7 @@ const STRINGS = {
     ePower: '戦力は0以上の数値で入力してください。', ePct: '割合は0から100の間で入力してください。', eSum: '盾兵と槍兵の合計は100%を超えられません。', eCap: '兵士数は1から{n}の間で入力してください。', eLast: '最後に入力された有効な数値を使用しています。',
     okReset: 'リーダーと兵士数をリセットしました', okSquads: '部隊をコピーしました', okNums: '数値をコピーしました。メモに貼り付けて保管してください。', copyFail: 'このブラウザではコピーできません',
     impNone: '読み取れる内容がありません。各行に英雄名と、星または戦力が必要です。', impDone: '更新した英雄：{n}', cleared: '英雄の数値を消去しました',
-    txtHead: '熊罠の部隊（先頭がリーダー）', txtTroops: '参加部隊の兵士', langTitle: '言語を選択してください', langDesc: '上部のボタンからいつでも切り替えられます。', langPick: '言語を選択', recommended: 'おすすめ', langDone: '言語を日本語に変更しました', basic: 'かんたん', advanced: '詳細', basicN: '星のみ', advancedN: '星と戦力', basicD: '持っている英雄の星をタップしてください。同じ星をもう一度タップすると消えます。星のない英雄は部隊に入りません。', advancedD: '持っている英雄の星を選び、戦力を {x} または {y} の形で入力してください。戦力のない英雄は部隊に入りません。', savedN: '数値はこの端末にのみ保存されます。', estimate: '推定結果：かんたんモードは、星の多い順、次に新しい世代順で英雄を並べます。実際の強さで編成するには、詳細モードで戦力を入力してください。', rMissingB: '{h} の星が設定されていません。', nMainB: 'メイン集結にリーダーがいません。{h} の星を設定するか、設定で別のリーダーを選んでください。', modeL: '英雄の入力方法', revT: 'リストの確認', revD: '緑のボタンを押すまで保存されません。このリストにない英雄の数値はそのまま残ります。', tOk: '一致', tFix: '「{h}」から修正', tPick: '英雄を選んでください', tDup: '重複', tNum: '数値を確認', skip: 'この行をスキップ', skipped: 'スキップ', useN: '英雄を保存：{n}', back: '戻る', noNums: '数値がないため使わなかった行：{n}', revFix: '赤い枠の行を先に直すか、スキップしてください。', revNone: 'すべての行がスキップされているため、保存するものがありません。', change: '変更', swapN: 'すでに別の部隊を率いている英雄を選ぶと、2つの部隊のリーダーが入れ替わります。', nav: 'メインメニュー'
+    txtHead: '熊罠の部隊（先頭がリーダー）', txtTroops: '参加部隊の兵士', langTitle: '言語を選択してください', langDesc: '上部のボタンからいつでも切り替えられます。', langPick: '言語を選択', recommended: 'おすすめ', langDone: '言語を日本語に変更しました', basic: 'かんたん', advanced: '詳細', basicN: '星のみ', advancedN: '星と戦力', basicD: '持っている英雄の星をタップしてください。同じ星をもう一度タップすると消えます。星のない英雄は部隊に入りません。', advancedD: '持っている英雄の星を選び、戦力を {x} または {y} の形で入力してください。戦力のない英雄は部隊に入りません。', savedN: '数値はこの端末にのみ保存されます。', estimate: '推定結果：かんたんモードは、星の多い順、次に新しい世代順で英雄を並べます。実際の強さで編成するには、詳細モードで戦力を入力してください。', rMissingB: '{h} の星が設定されていません。', nMainB: 'メイン集結にリーダーがいません。{h} の星を設定するか、設定で別のリーダーを選んでください。', modeL: '英雄の入力方法', revT: 'リストの確認', revD: '緑のボタンを押すまで保存されません。このリストにない英雄の数値はそのまま残ります。', tOk: '一致', tFix: '「{h}」から修正', tPick: '英雄を選んでください', tDup: '重複', tNum: '数値を確認', skip: 'この行をスキップ', skipped: 'スキップ', useN: '英雄を保存：{n}', back: '戻る', noNums: '数値がないため使わなかった行：{n}', revFix: '赤い枠の行を先に直すか、スキップしてください。', revNone: 'すべての行がスキップされているため、保存するものがありません。', change: '変更', swapN: 'すでに別の部隊を率いている英雄を選ぶと、2つの部隊のリーダーが入れ替わります。', noHeroes: '英雄なしで兵士だけを送ってください。', viewMine: '自分の部隊', viewRef: '参考部隊', refTag: '参考', refT: '参考用：熊罠1チーム向けのXPROの編成', refD: '部隊がどのように表示されるかを示す例で、あなたの英雄ではありません。自分の部隊を作るには、「英雄の戦力」で英雄を入力し、「設定」でリーダーと兵士数を確認してください。', nav: 'メインメニュー'
   },
   es: {
     locale: 'es-MX', eyebrow: 'Estado 2931 • Alianza AVG', title: 'Creador de Escuadrones para la Trampa de Oso',
@@ -1141,7 +1173,7 @@ const STRINGS = {
     heroT: 'Poder y estrellas de héroes',
     all: 'Todos', paste: 'Pegar una lista', copyNums: 'Copiar mis números', clear: 'Borrar todo', see: 'Ver mis escuadrones', showing: 'Mostrar héroes',
     leadT: 'Líderes de escuadrón', leadD: 'Los líderes son fijos. Cada lugar restante es para tu héroe libre más fuerte del tipo correcto, empezando por el rally principal.',
-    minStar: 'Estrellas mínimas para un líder de apoyo', minStarN: 'Un líder con menos estrellas pasa a los héroes de apoyo y ese escuadrón queda vacío.',
+    minStar: 'Estrellas mínimas para un líder de apoyo', minStarN: 'Un líder con menos estrellas pasa a los héroes de apoyo y ese escuadrón envía solo tropas.',
     useJ: '¿Usar a Jeronimo?', yes: 'Sí, si tengo este héroe', no: 'No, dejarlo fuera', jNote: 'Solo cambia los héroes, no las tropas.',
     troopT: 'Cantidad de tropas', troopD: 'Todos los escuadrones usan la misma proporción. Infantería y Lanceros se redondean hacia arriba y los Tiradores completan el resto.',
     capJ: 'Tropas por marcha de apoyo', capM: 'Tropas en tu marcha del rally principal (opcional)', capMph: 'Vacío muestra %', reset: 'Restablecer líderes y tropas',
@@ -1156,7 +1188,7 @@ const STRINGS = {
     ePower: 'El poder debe ser un número igual o mayor que 0.', ePct: 'Los porcentajes deben estar entre 0 y 100.', eSum: 'Infantería y Lanceros no pueden sumar más de 100 %.', eCap: 'Las tropas deben estar entre 1 y {n}.', eLast: 'Se sigue usando el último número válido.',
     okReset: 'Líderes y tropas restablecidos', okSquads: 'Escuadrones copiados', okNums: 'Números copiados. Pégalos en una nota para conservarlos.', copyFail: 'Este navegador bloquea la copia',
     impNone: 'No hay nada que leer. Cada línea necesita un nombre de héroe con estrellas o poder.', impDone: 'Héroes actualizados: {n}', cleared: 'Números de héroes borrados',
-    txtHead: 'Escuadrones de la Trampa de Oso (líder primero)', txtTroops: 'Tropas de apoyo', langTitle: 'Elige tu Idioma', langDesc: 'Puedes cambiarlo en cualquier momento arriba.', langPick: 'Seleccionar idioma', recommended: 'Recomendado', langDone: 'Idioma cambiado a Español', basic: 'Básico', advanced: 'Avanzado', basicN: 'Solo estrellas', advancedN: 'Estrellas y poder', basicD: 'Toca el nivel de estrellas de cada héroe que tienes. Toca la misma estrella otra vez para borrarla. Los héroes sin estrellas nunca entran en un escuadrón.', advancedD: 'Marca las estrellas y escribe el poder de cada héroe que tienes, como {x} o {y}. Los héroes sin poder nunca entran en un escuadrón.', savedN: 'Los números se guardan solo en este dispositivo.', estimate: 'Estimación: el modo Básico ordena a los héroes por estrellas y luego por generación más nueva. Para escuadrones según tu fuerza real, usa el modo Avanzado e ingresa el poder.', rMissingB: 'Faltan las estrellas de {h}.', nMainB: 'Tu rally principal no tiene líder. Marca las estrellas de {h} o elige otro líder en Ajustes.', modeL: 'Cómo ingresar héroes', revT: 'Revisa tu lista', revD: 'Nada se guarda hasta que pulses el botón verde. Los héroes que no están en la lista conservan sus números.', tOk: 'Coincide', tFix: 'Corregido de “{h}”', tPick: 'Elige el héroe', tDup: 'Repetido', tNum: 'Revisa los números', skip: 'Omitir esta línea', skipped: 'Omitida', useN: 'Guardar héroes: {n}', back: 'Atrás', noNums: 'Líneas sin números, no usadas: {n}', revFix: 'Primero corrige u omite las líneas marcadas en rojo.', revNone: 'Omitiste todas las líneas, así que no hay nada que guardar.', change: 'Cambiar', swapN: 'Si eliges un héroe que ya lidera otro escuadrón, los dos escuadrones intercambian líderes.', nav: 'Secciones principales'
+    txtHead: 'Escuadrones de la Trampa de Oso (líder primero)', txtTroops: 'Tropas de apoyo', langTitle: 'Elige tu Idioma', langDesc: 'Puedes cambiarlo en cualquier momento arriba.', langPick: 'Seleccionar idioma', recommended: 'Recomendado', langDone: 'Idioma cambiado a Español', basic: 'Básico', advanced: 'Avanzado', basicN: 'Solo estrellas', advancedN: 'Estrellas y poder', basicD: 'Toca el nivel de estrellas de cada héroe que tienes. Toca la misma estrella otra vez para borrarla. Los héroes sin estrellas nunca entran en un escuadrón.', advancedD: 'Marca las estrellas y escribe el poder de cada héroe que tienes, como {x} o {y}. Los héroes sin poder nunca entran en un escuadrón.', savedN: 'Los números se guardan solo en este dispositivo.', estimate: 'Estimación: el modo Básico ordena a los héroes por estrellas y luego por generación más nueva. Para escuadrones según tu fuerza real, usa el modo Avanzado e ingresa el poder.', rMissingB: 'Faltan las estrellas de {h}.', nMainB: 'Tu rally principal no tiene líder. Marca las estrellas de {h} o elige otro líder en Ajustes.', modeL: 'Cómo ingresar héroes', revT: 'Revisa tu lista', revD: 'Nada se guarda hasta que pulses el botón verde. Los héroes que no están en la lista conservan sus números.', tOk: 'Coincide', tFix: 'Corregido de “{h}”', tPick: 'Elige el héroe', tDup: 'Repetido', tNum: 'Revisa los números', skip: 'Omitir esta línea', skipped: 'Omitida', useN: 'Guardar héroes: {n}', back: 'Atrás', noNums: 'Líneas sin números, no usadas: {n}', revFix: 'Primero corrige u omite las líneas marcadas en rojo.', revNone: 'Omitiste todas las líneas, así que no hay nada que guardar.', change: 'Cambiar', swapN: 'Si eliges un héroe que ya lidera otro escuadrón, los dos escuadrones intercambian líderes.', noHeroes: 'Envía solo tropas, sin héroes.', viewMine: 'Mis escuadrones', viewRef: 'Escuadrones de referencia', refTag: 'Referencia', refT: 'Solo referencia: configuración de XPRO para el equipo Trampa de Oso 1', refD: 'Este ejemplo muestra cómo se verán tus escuadrones. Estos no son tus héroes. Para crear los tuyos, ingresa tus héroes en Poder de Héroes y luego revisa tus líderes y tropas en Ajustes.', nav: 'Secciones principales'
   },
   pt: {
     locale: 'pt-BR', eyebrow: 'Estado 2931 • Aliança AVG', title: 'Montador de Esquadrões para a Armadilha de Urso',
@@ -1168,7 +1200,7 @@ const STRINGS = {
     heroT: 'Poder e estrelas dos heróis',
     all: 'Todos', paste: 'Colar uma lista', copyNums: 'Copiar meus números', clear: 'Limpar tudo', see: 'Ver meus esquadrões', showing: 'Mostrar heróis',
     leadT: 'Líderes dos esquadrões', leadD: 'Os líderes são fixos. Cada lugar restante vai para o seu herói livre mais forte do tipo certo, começando pelo rally principal.',
-    minStar: 'Mínimo de estrelas para um líder de apoio', minStarN: 'Um líder abaixo disso vai para os heróis de suporte, e o esquadrão dele fica vazio.',
+    minStar: 'Mínimo de estrelas para um líder de apoio', minStarN: 'Um líder abaixo disso vai para os heróis de suporte, e o esquadrão dele envia só tropas.',
     useJ: 'Usar Jeronimo?', yes: 'Sim, se eu tiver este herói', no: 'Não, deixar de fora', jNote: 'Isso muda só os heróis, não as tropas.',
     troopT: 'Quantidade de tropas', troopD: 'Todos os esquadrões usam a mesma proporção. Infantaria e Lanceiros são arredondados para cima, e os Atiradores completam o restante.',
     capJ: 'Tropas por marcha de apoio', capM: 'Tropas na sua marcha do rally principal (opcional)', capMph: 'Em branco mostra %', reset: 'Redefinir líderes e tropas',
@@ -1183,7 +1215,7 @@ const STRINGS = {
     ePower: 'O poder deve ser um número igual ou maior que 0.', ePct: 'As porcentagens devem ser de 0 a 100.', eSum: 'Infantaria e Lanceiros não podem somar mais de 100%.', eCap: 'As tropas devem ser de 1 a {n}.', eLast: 'O último número válido continua em uso.',
     okReset: 'Líderes e tropas redefinidos', okSquads: 'Esquadrões copiados', okNums: 'Números copiados. Cole em uma nota para guardar.', copyFail: 'Este navegador bloqueia a cópia',
     impNone: 'Não há nada para ler. Cada linha precisa de um nome de herói com estrelas ou poder.', impDone: 'Heróis atualizados: {n}', cleared: 'Números dos heróis apagados',
-    txtHead: 'Esquadrões da Armadilha de Urso (líder primeiro)', txtTroops: 'Tropas de apoio', langTitle: 'Escolha seu Idioma', langDesc: 'Você pode trocar a qualquer momento no topo.', langPick: 'Selecionar idioma', recommended: 'Recomendado', langDone: 'Idioma alterado para Português', basic: 'Básico', advanced: 'Avançado', basicN: 'Só estrelas', advancedN: 'Estrelas e poder', basicD: 'Toque no nível de estrelas de cada herói que você tem. Toque na mesma estrela de novo para limpar. Heróis sem estrelas nunca entram em um esquadrão.', advancedD: 'Marque as estrelas e digite o poder de cada herói que você tem, como {x} ou {y}. Heróis sem poder nunca entram em um esquadrão.', savedN: 'Os números ficam salvos só neste aparelho.', estimate: 'Estimativa: o modo Básico ordena os heróis por estrelas e depois pela geração mais nova. Para esquadrões com base na sua força real, use o modo Avançado e informe o poder.', rMissingB: 'Faltam as estrelas de {h}.', nMainB: 'Seu rally principal está sem líder. Marque as estrelas de {h} ou escolha outro líder em Ajustes.', modeL: 'Como informar heróis', revT: 'Confira sua lista', revD: 'Nada é salvo até você tocar no botão verde. Os heróis fora desta lista mantêm seus números.', tOk: 'Encontrado', tFix: 'Corrigido de “{h}”', tPick: 'Escolha o herói', tDup: 'Repetido', tNum: 'Confira os números', skip: 'Pular esta linha', skipped: 'Pulada', useN: 'Salvar heróis: {n}', back: 'Voltar', noNums: 'Linhas sem números, não usadas: {n}', revFix: 'Primeiro corrija ou pule as linhas marcadas em vermelho.', revNone: 'Todas as linhas foram puladas, então não há nada para salvar.', change: 'Trocar', swapN: 'Se você escolher um herói que já lidera outro esquadrão, os dois esquadrões trocam de líder.', nav: 'Seções principais'
+    txtHead: 'Esquadrões da Armadilha de Urso (líder primeiro)', txtTroops: 'Tropas de apoio', langTitle: 'Escolha seu Idioma', langDesc: 'Você pode trocar a qualquer momento no topo.', langPick: 'Selecionar idioma', recommended: 'Recomendado', langDone: 'Idioma alterado para Português', basic: 'Básico', advanced: 'Avançado', basicN: 'Só estrelas', advancedN: 'Estrelas e poder', basicD: 'Toque no nível de estrelas de cada herói que você tem. Toque na mesma estrela de novo para limpar. Heróis sem estrelas nunca entram em um esquadrão.', advancedD: 'Marque as estrelas e digite o poder de cada herói que você tem, como {x} ou {y}. Heróis sem poder nunca entram em um esquadrão.', savedN: 'Os números ficam salvos só neste aparelho.', estimate: 'Estimativa: o modo Básico ordena os heróis por estrelas e depois pela geração mais nova. Para esquadrões com base na sua força real, use o modo Avançado e informe o poder.', rMissingB: 'Faltam as estrelas de {h}.', nMainB: 'Seu rally principal está sem líder. Marque as estrelas de {h} ou escolha outro líder em Ajustes.', modeL: 'Como informar heróis', revT: 'Confira sua lista', revD: 'Nada é salvo até você tocar no botão verde. Os heróis fora desta lista mantêm seus números.', tOk: 'Encontrado', tFix: 'Corrigido de “{h}”', tPick: 'Escolha o herói', tDup: 'Repetido', tNum: 'Confira os números', skip: 'Pular esta linha', skipped: 'Pulada', useN: 'Salvar heróis: {n}', back: 'Voltar', noNums: 'Linhas sem números, não usadas: {n}', revFix: 'Primeiro corrija ou pule as linhas marcadas em vermelho.', revNone: 'Todas as linhas foram puladas, então não há nada para salvar.', change: 'Trocar', swapN: 'Se você escolher um herói que já lidera outro esquadrão, os dois esquadrões trocam de líder.', noHeroes: 'Envie só tropas, sem heróis.', viewMine: 'Meus esquadrões', viewRef: 'Esquadrões de referência', refTag: 'Referência', refT: 'Apenas referência: configuração de XPRO para a equipe Armadilha de Urso 1', refD: 'Este exemplo mostra como seus esquadrões vão aparecer. Estes não são os seus heróis. Para montar os seus, insira seus heróis em Poder dos Heróis e depois confira seus líderes e tropas em Ajustes.', nav: 'Seções principais'
   },
   tr: {
     locale: 'tr-TR', eyebrow: 'Eyalet 2931 • AVG İttifakı', title: 'Ayı Tuzağı Takım Oluşturucu',
@@ -1195,7 +1227,7 @@ const STRINGS = {
     heroT: 'Kahraman gücü ve yıldızları',
     all: 'Tümü', paste: 'Liste yapıştır', copyNums: 'Sayılarımı kopyala', clear: 'Tümünü temizle', see: 'Takımlarımı gör', showing: 'Kahramanları göster',
     leadT: 'Takım liderleri', leadD: 'Liderler sabittir. Kalan her yer, ana ralliden başlayarak doğru türdeki en güçlü boş kahramanınıza verilir.',
-    minStar: 'Katılım lideri için en az yıldız', minStarN: 'Bunun altındaki lider destek kahramanlarına geçer ve o takım boş kalır.',
+    minStar: 'Katılım lideri için en az yıldız', minStarN: 'Bunun altındaki lider destek kahramanlarına geçer ve o takım yalnızca birlik gönderir.',
     useJ: 'Jeronimo kullanılsın mı?', yes: 'Evet, bu kahramana sahipsem', no: 'Hayır, dışarıda bırak', jNote: 'Yalnızca kahramanları değiştirir, birlik sayılarını değiştirmez.',
     troopT: 'Birlik sayıları', troopD: 'Tüm takımlar aynı oranı kullanır. Piyade ve Mızrakçı yukarı yuvarlanır, kalanını Nişancı doldurur.',
     capJ: 'Katılım yürüyüşü başına birlik', capM: 'Ana ralli yürüyüşünüzdeki birlik (isteğe bağlı)', capMph: 'Boşsa % gösterir', reset: 'Liderleri ve birlikleri sıfırla',
@@ -1210,7 +1242,7 @@ const STRINGS = {
     ePower: 'Güç, 0 veya daha büyük bir sayı olmalıdır.', ePct: 'Yüzdeler 0 ile 100 arasında olmalıdır.', eSum: 'Piyade ve Mızrakçı toplamı %100’ü aşamaz.', eCap: 'Birlik sayısı 1 ile {n} arasında olmalıdır.', eLast: 'Son geçerli sayı kullanılmaya devam ediyor.',
     okReset: 'Liderler ve birlikler sıfırlandı', okSquads: 'Takımlar kopyalandı', okNums: 'Sayılar kopyalandı. Saklamak için bir nota yapıştırın.', copyFail: 'Bu tarayıcı kopyalamayı engelliyor',
     impNone: 'Okunacak bir şey yok. Her satırda kahraman adı ile yıldız veya güç olmalıdır.', impDone: 'Güncellenen kahraman: {n}', cleared: 'Kahraman sayıları temizlendi',
-    txtHead: 'Ayı Tuzağı takımları (önce lider)', txtTroops: 'Katılım birlikleri', langTitle: 'Dilinizi Seçin', langDesc: 'Üst çubuktan istediğiniz zaman değiştirebilirsiniz.', langPick: 'Dil seç', recommended: 'Önerilen', langDone: 'Dil Türkçe olarak değiştirildi', basic: 'Temel', advanced: 'Gelişmiş', basicN: 'Yalnızca yıldız', advancedN: 'Yıldız ve güç', basicD: 'Sahip olduğunuz her kahramanın yıldız seviyesine dokunun. Silmek için aynı yıldıza tekrar dokunun. Yıldızı olmayan kahramanlar hiçbir takıma yerleştirilmez.', advancedD: 'Sahip olduğunuz her kahramanın yıldızını seçin ve gücünü {x} veya {y} şeklinde yazın. Gücü olmayan kahramanlar hiçbir takıma yerleştirilmez.', savedN: 'Sayılar yalnızca bu cihazda saklanır.', estimate: 'Tahmin: Temel mod, kahramanları önce yıldıza, sonra daha yeni nesle göre sıralar. Gerçek gücünüze dayalı takımlar için Gelişmiş modu kullanın ve güç girin.', rMissingB: 'Yıldız seçilmedi: {h}.', nMainB: 'Ana rallinizin lideri yok. {h} için yıldız seçin veya Ayarlar bölümünden başka bir lider seçin.', modeL: 'Kahraman giriş yöntemi', revT: 'Listenizi kontrol edin', revD: 'Yeşil düğmeye basana kadar hiçbir şey kaydedilmez. Bu listede olmayan kahramanların sayıları değişmez.', tOk: 'Eşleşti', tFix: '“{h}” düzeltildi', tPick: 'Kahramanı seçin', tDup: 'İki kez yazılmış', tNum: 'Sayıları kontrol edin', skip: 'Bu satırı atla', skipped: 'Atlandı', useN: 'Kahramanları kaydet: {n}', back: 'Geri', noNums: 'Sayı içermediği için kullanılmayan satırlar: {n}', revFix: 'Önce kırmızı işaretli satırları düzeltin veya atlayın.', revNone: 'Tüm satırlar atlandı, kaydedilecek bir şey yok.', change: 'Değiştir', swapN: 'Zaten başka bir takıma liderlik eden bir kahraman seçerseniz iki takım liderlerini değiştirir.', nav: 'Ana bölümler'
+    txtHead: 'Ayı Tuzağı takımları (önce lider)', txtTroops: 'Katılım birlikleri', langTitle: 'Dilinizi Seçin', langDesc: 'Üst çubuktan istediğiniz zaman değiştirebilirsiniz.', langPick: 'Dil seç', recommended: 'Önerilen', langDone: 'Dil Türkçe olarak değiştirildi', basic: 'Temel', advanced: 'Gelişmiş', basicN: 'Yalnızca yıldız', advancedN: 'Yıldız ve güç', basicD: 'Sahip olduğunuz her kahramanın yıldız seviyesine dokunun. Silmek için aynı yıldıza tekrar dokunun. Yıldızı olmayan kahramanlar hiçbir takıma yerleştirilmez.', advancedD: 'Sahip olduğunuz her kahramanın yıldızını seçin ve gücünü {x} veya {y} şeklinde yazın. Gücü olmayan kahramanlar hiçbir takıma yerleştirilmez.', savedN: 'Sayılar yalnızca bu cihazda saklanır.', estimate: 'Tahmin: Temel mod, kahramanları önce yıldıza, sonra daha yeni nesle göre sıralar. Gerçek gücünüze dayalı takımlar için Gelişmiş modu kullanın ve güç girin.', rMissingB: 'Yıldız seçilmedi: {h}.', nMainB: 'Ana rallinizin lideri yok. {h} için yıldız seçin veya Ayarlar bölümünden başka bir lider seçin.', modeL: 'Kahraman giriş yöntemi', revT: 'Listenizi kontrol edin', revD: 'Yeşil düğmeye basana kadar hiçbir şey kaydedilmez. Bu listede olmayan kahramanların sayıları değişmez.', tOk: 'Eşleşti', tFix: '“{h}” düzeltildi', tPick: 'Kahramanı seçin', tDup: 'İki kez yazılmış', tNum: 'Sayıları kontrol edin', skip: 'Bu satırı atla', skipped: 'Atlandı', useN: 'Kahramanları kaydet: {n}', back: 'Geri', noNums: 'Sayı içermediği için kullanılmayan satırlar: {n}', revFix: 'Önce kırmızı işaretli satırları düzeltin veya atlayın.', revNone: 'Tüm satırlar atlandı, kaydedilecek bir şey yok.', change: 'Değiştir', swapN: 'Zaten başka bir takıma liderlik eden bir kahraman seçerseniz iki takım liderlerini değiştirir.', noHeroes: 'Kahraman olmadan yalnızca birlik gönderin.', viewMine: 'Takımlarım', viewRef: 'Örnek takımlar', refTag: 'Örnek', refT: "Yalnızca örnek: XPRO'nun Ayı Tuzağı 1 ekibi için kurulumu", refD: 'Bu örnek, takımlarınızın nasıl görüneceğini gösterir. Bunlar sizin kahramanlarınız değildir. Kendi takımlarınızı oluşturmak için Kahraman Gücü bölümünde kahramanlarınızı girin, ardından Ayarlar bölümünde liderlerinizi ve birliklerinizi kontrol edin.', nav: 'Ana bölümler'
   },
   ar: {
     locale: 'en-US', eyebrow: 'الولاية 2931 • تحالف AVG', title: 'منشئ فرق فخ الدب',
@@ -1222,7 +1254,7 @@ const STRINGS = {
     heroT: 'قوة الأبطال ونجومهم',
     all: 'الكل', paste: 'لصق قائمة', copyNums: 'نسخ أرقامي', clear: 'مسح الكل', see: 'عرض فرقي', showing: 'عرض الأبطال',
     leadT: 'قادة الفرق', leadD: 'القادة ثابتون. يذهب كل مكان آخر إلى أقوى بطل متاح من النوع المناسب، بدءاً بالحشد الرئيسي.',
-    minStar: 'أدنى عدد نجوم لقائد الانضمام', minStarN: 'القائد الأقل من ذلك ينتقل إلى أبطال الدعم ويبقى ذلك الفريق فارغاً.',
+    minStar: 'أدنى عدد نجوم لقائد الانضمام', minStarN: 'القائد الأقل من ذلك ينتقل إلى أبطال الدعم ويرسل ذلك الفريق قوات فقط.',
     useJ: 'استخدام Jeronimo؟', yes: 'نعم، إذا كنت أملك هذا البطل', no: 'لا، استبعاد هذا البطل', jNote: 'يغيّر هذا الأبطال فقط، وليس أعداد القوات.',
     troopT: 'أعداد القوات', troopD: 'تستخدم كل الفرق النسبة نفسها. يُقرَّب عدد المشاة والرمّاحين إلى الأعلى، ويكمل الرماة الباقي.',
     capJ: 'القوات لكل مسيرة انضمام', capM: 'القوات في مسيرة حشدك الرئيسي (اختياري)', capMph: 'الفارغ يعرض %', reset: 'إعادة ضبط القادة والقوات',
@@ -1237,7 +1269,7 @@ const STRINGS = {
     ePower: 'يجب أن تكون القوة رقماً يساوي 0 أو أكثر.', ePct: 'يجب أن تكون النسب من 0 إلى 100.', eSum: 'لا يمكن أن يتجاوز مجموع المشاة والرمّاحين 100%.', eCap: 'يجب أن يكون عدد القوات من 1 إلى {n}.', eLast: 'لا يزال آخر رقم صحيح مستخدماً.',
     okReset: 'تمت إعادة ضبط القادة والقوات', okSquads: 'تم نسخ الفرق', okNums: 'تم نسخ الأرقام. الصقها في ملاحظة للاحتفاظ بها.', copyFail: 'النسخ محظور في هذا المتصفح',
     impNone: 'لا يوجد ما يمكن قراءته. يحتاج كل سطر إلى اسم بطل مع النجوم أو القوة.', impDone: 'الأبطال المُحدَّثون: {n}', cleared: 'تم مسح أرقام الأبطال',
-    txtHead: 'فرق فخ الدب (القائد أولاً)', txtTroops: 'قوات الانضمام', langTitle: 'اختر لغتك', langDesc: 'يمكنك التغيير في أي وقت من الشريط العلوي.', langPick: 'اختيار اللغة', recommended: 'موصى به', langDone: 'تم تغيير اللغة إلى العربية', basic: 'أساسي', advanced: 'متقدم', basicN: 'النجوم فقط', advancedN: 'النجوم والقوة', basicD: 'اضغط على مستوى نجوم كل بطل تملكه. اضغط على النجمة نفسها مرة أخرى لمسحها. لا يوضع البطل بلا نجوم في أي فريق.', advancedD: 'حدّد نجوم كل بطل تملكه واكتب قوته بصيغة {x} أو {y}. لا يوضع البطل بلا قوة في أي فريق.', savedN: 'تُحفظ الأرقام على هذا الجهاز فقط.', estimate: 'تقدير: يرتّب الوضع الأساسي الأبطال حسب النجوم ثم الجيل الأحدث. للحصول على فرق حسب قوتك الفعلية، استخدم الوضع المتقدم وأدخل القوة.', rMissingB: 'لم يتم تحديد نجوم {h}.', nMainB: 'حشدك الرئيسي بلا قائد. حدّد نجوم {h} أو اختر قائداً آخر من الإعدادات.', modeL: 'طريقة إدخال الأبطال', revT: 'راجع قائمتك', revD: 'لن يُحفظ شيء حتى تضغط الزر الأخضر. الأبطال غير الموجودين في هذه القائمة تبقى أرقامهم كما هي.', tOk: 'مطابق', tFix: 'صُحِّح من “{h}”', tPick: 'اختر البطل', tDup: 'مكرر', tNum: 'تحقق من الأرقام', skip: 'تخطي هذا السطر', skipped: 'تم التخطي', useN: 'حفظ الأبطال: {n}', back: 'رجوع', noNums: 'أسطر بلا أرقام لم تُستخدم: {n}', revFix: 'صحّح الأسطر المحددة بالأحمر أو تخطّها أولاً.', revNone: 'تم تخطي كل الأسطر، فلا يوجد ما يُحفظ.', change: 'تغيير', swapN: 'إذا اخترت بطلاً يقود فريقاً آخر، يتبادل الفريقان القادة.', nav: 'الأقسام الرئيسية'
+    txtHead: 'فرق فخ الدب (القائد أولاً)', txtTroops: 'قوات الانضمام', langTitle: 'اختر لغتك', langDesc: 'يمكنك التغيير في أي وقت من الشريط العلوي.', langPick: 'اختيار اللغة', recommended: 'موصى به', langDone: 'تم تغيير اللغة إلى العربية', basic: 'أساسي', advanced: 'متقدم', basicN: 'النجوم فقط', advancedN: 'النجوم والقوة', basicD: 'اضغط على مستوى نجوم كل بطل تملكه. اضغط على النجمة نفسها مرة أخرى لمسحها. لا يوضع البطل بلا نجوم في أي فريق.', advancedD: 'حدّد نجوم كل بطل تملكه واكتب قوته بصيغة {x} أو {y}. لا يوضع البطل بلا قوة في أي فريق.', savedN: 'تُحفظ الأرقام على هذا الجهاز فقط.', estimate: 'تقدير: يرتّب الوضع الأساسي الأبطال حسب النجوم ثم الجيل الأحدث. للحصول على فرق حسب قوتك الفعلية، استخدم الوضع المتقدم وأدخل القوة.', rMissingB: 'لم يتم تحديد نجوم {h}.', nMainB: 'حشدك الرئيسي بلا قائد. حدّد نجوم {h} أو اختر قائداً آخر من الإعدادات.', modeL: 'طريقة إدخال الأبطال', revT: 'راجع قائمتك', revD: 'لن يُحفظ شيء حتى تضغط الزر الأخضر. الأبطال غير الموجودين في هذه القائمة تبقى أرقامهم كما هي.', tOk: 'مطابق', tFix: 'صُحِّح من “{h}”', tPick: 'اختر البطل', tDup: 'مكرر', tNum: 'تحقق من الأرقام', skip: 'تخطي هذا السطر', skipped: 'تم التخطي', useN: 'حفظ الأبطال: {n}', back: 'رجوع', noNums: 'أسطر بلا أرقام لم تُستخدم: {n}', revFix: 'صحّح الأسطر المحددة بالأحمر أو تخطّها أولاً.', revNone: 'تم تخطي كل الأسطر، فلا يوجد ما يُحفظ.', change: 'تغيير', swapN: 'إذا اخترت بطلاً يقود فريقاً آخر، يتبادل الفريقان القادة.', noHeroes: 'أرسل القوات فقط دون أبطال.', viewMine: 'فرقي', viewRef: 'فرق مرجعية', refTag: 'مرجع', refT: 'للاسترشاد فقط: إعداد XPRO لفريق فخ الدب 1', refD: 'يوضح هذا المثال كيف ستظهر فرقك. هؤلاء ليسوا أبطالك. لإنشاء فرقك، أدخل أبطالك في «قوة الأبطال» ثم راجع القادة والقوات في «الإعدادات».', nav: 'الأقسام الرئيسية'
   },
   id: {
     locale: 'id-ID', eyebrow: 'State 2931 • Aliansi AVG', title: 'Penyusun Pasukan Bear Trap',
@@ -1249,7 +1281,7 @@ const STRINGS = {
     heroT: 'Kekuatan dan bintang pahlawan',
     all: 'Semua', paste: 'Tempel daftar', copyNums: 'Salin angka saya', clear: 'Hapus semua', see: 'Lihat regu saya', showing: 'Tampilkan pahlawan',
     leadT: 'Pemimpin regu', leadD: 'Pemimpin bersifat tetap. Tempat lainnya diisi pahlawan bebas terkuat dengan tipe yang sesuai, dimulai dari rally utama.',
-    minStar: 'Bintang minimum pemimpin regu ikut rally', minStarN: 'Pemimpin di bawah angka ini menjadi pahlawan pendukung, dan regunya dibiarkan kosong.',
+    minStar: 'Bintang minimum pemimpin regu ikut rally', minStarN: 'Pemimpin di bawah angka ini menjadi pahlawan pendukung, dan regunya hanya mengirim pasukan.',
     useJ: 'Gunakan Jeronimo?', yes: 'Ya, jika saya memilikinya', no: 'Tidak, jangan dipakai', jNote: 'Ini hanya mengubah pahlawan, bukan jumlah pasukan.',
     troopT: 'Jumlah pasukan', troopD: 'Semua regu memakai rasio yang sama. Infanteri dan Lancer dibulatkan ke atas, sisanya diisi Marksman.',
     capJ: 'Pasukan per march ikut rally', capM: 'Pasukan di march rally utama Anda (opsional)', capMph: 'Kosong = tampil %', reset: 'Atur ulang pemimpin dan pasukan',
@@ -1264,7 +1296,7 @@ const STRINGS = {
     ePower: 'Kekuatan harus berupa angka 0 atau lebih.', ePct: 'Persentase harus dari 0 sampai 100.', eSum: 'Jumlah Infanteri dan Lancer tidak boleh lebih dari 100%.', eCap: 'Pasukan harus dari 1 sampai {n}.', eLast: 'Angka valid terakhir masih dipakai.',
     okReset: 'Pemimpin dan pasukan diatur ulang', okSquads: 'Regu disalin', okNums: 'Angka disalin. Tempel di catatan agar aman.', copyFail: 'Browser ini memblokir penyalinan',
     impNone: 'Belum ada yang bisa dibaca. Setiap baris perlu nama pahlawan dengan bintang atau kekuatan.', impDone: 'Pahlawan diperbarui: {n}', cleared: 'Angka pahlawan dihapus',
-    txtHead: 'Regu Bear Trap (pemimpin di depan)', txtTroops: 'Pasukan ikut rally', langTitle: 'Pilih Bahasa Anda', langDesc: 'Anda dapat mengubahnya kapan saja di bagian atas.', langPick: 'Pilih bahasa', recommended: 'Disarankan', langDone: 'Bahasa diubah ke Bahasa Indonesia', basic: 'Dasar', advanced: 'Lanjutan', basicN: 'Hanya bintang', advancedN: 'Bintang dan kekuatan', basicD: 'Ketuk level bintang setiap pahlawan yang Anda miliki. Ketuk bintang yang sama lagi untuk menghapusnya. Pahlawan tanpa bintang tidak akan dimasukkan ke regu.', advancedD: 'Pilih bintang dan tulis kekuatan setiap pahlawan yang Anda miliki, sebagai {x} atau {y}. Pahlawan tanpa kekuatan tidak akan dimasukkan ke regu.', savedN: 'Angka hanya disimpan di perangkat ini.', estimate: 'Perkiraan: mode Dasar mengurutkan pahlawan menurut bintang, lalu generasi yang lebih baru. Untuk regu sesuai kekuatan asli Anda, gunakan mode Lanjutan dan isi kekuatan.', rMissingB: 'Bintang {h} belum diisi.', nMainB: 'Rally utama Anda belum punya pemimpin. Isi bintang {h} atau pilih pemimpin lain di Pengaturan.', modeL: 'Cara mengisi pahlawan', revT: 'Periksa daftar Anda', revD: 'Tidak ada yang disimpan sampai Anda menekan tombol hijau. Angka pahlawan di luar daftar ini tidak berubah.', tOk: 'Cocok', tFix: 'Dikoreksi dari “{h}”', tPick: 'Pilih pahlawan', tDup: 'Tercantum dua kali', tNum: 'Periksa angkanya', skip: 'Lewati baris ini', skipped: 'Dilewati', useN: 'Simpan pahlawan: {n}', back: 'Kembali', noNums: 'Baris tanpa angka, tidak dipakai: {n}', revFix: 'Perbaiki atau lewati dulu baris yang ditandai merah.', revNone: 'Semua baris dilewati, jadi tidak ada yang disimpan.', change: 'Ganti', swapN: 'Jika Anda memilih pahlawan yang sudah memimpin regu lain, kedua regu bertukar pemimpin.', nav: 'Bagian utama'
+    txtHead: 'Regu Bear Trap (pemimpin di depan)', txtTroops: 'Pasukan ikut rally', langTitle: 'Pilih Bahasa Anda', langDesc: 'Anda dapat mengubahnya kapan saja di bagian atas.', langPick: 'Pilih bahasa', recommended: 'Disarankan', langDone: 'Bahasa diubah ke Bahasa Indonesia', basic: 'Dasar', advanced: 'Lanjutan', basicN: 'Hanya bintang', advancedN: 'Bintang dan kekuatan', basicD: 'Ketuk level bintang setiap pahlawan yang Anda miliki. Ketuk bintang yang sama lagi untuk menghapusnya. Pahlawan tanpa bintang tidak akan dimasukkan ke regu.', advancedD: 'Pilih bintang dan tulis kekuatan setiap pahlawan yang Anda miliki, sebagai {x} atau {y}. Pahlawan tanpa kekuatan tidak akan dimasukkan ke regu.', savedN: 'Angka hanya disimpan di perangkat ini.', estimate: 'Perkiraan: mode Dasar mengurutkan pahlawan menurut bintang, lalu generasi yang lebih baru. Untuk regu sesuai kekuatan asli Anda, gunakan mode Lanjutan dan isi kekuatan.', rMissingB: 'Bintang {h} belum diisi.', nMainB: 'Rally utama Anda belum punya pemimpin. Isi bintang {h} atau pilih pemimpin lain di Pengaturan.', modeL: 'Cara mengisi pahlawan', revT: 'Periksa daftar Anda', revD: 'Tidak ada yang disimpan sampai Anda menekan tombol hijau. Angka pahlawan di luar daftar ini tidak berubah.', tOk: 'Cocok', tFix: 'Dikoreksi dari “{h}”', tPick: 'Pilih pahlawan', tDup: 'Tercantum dua kali', tNum: 'Periksa angkanya', skip: 'Lewati baris ini', skipped: 'Dilewati', useN: 'Simpan pahlawan: {n}', back: 'Kembali', noNums: 'Baris tanpa angka, tidak dipakai: {n}', revFix: 'Perbaiki atau lewati dulu baris yang ditandai merah.', revNone: 'Semua baris dilewati, jadi tidak ada yang disimpan.', change: 'Ganti', swapN: 'Jika Anda memilih pahlawan yang sudah memimpin regu lain, kedua regu bertukar pemimpin.', noHeroes: 'Kirim pasukan saja, tanpa pahlawan.', viewMine: 'Regu saya', viewRef: 'Regu referensi', refTag: 'Referensi', refT: 'Hanya referensi: susunan XPRO untuk tim Bear Trap 1', refD: 'Contoh ini menunjukkan tampilan regu Anda nanti. Ini bukan pahlawan Anda. Untuk membuat regu sendiri, masukkan pahlawan Anda di Kekuatan Pahlawan, lalu periksa pemimpin dan pasukan di Pengaturan.', nav: 'Bagian utama'
   },
   de: {
     locale: 'de-DE', eyebrow: 'Staat 2931 • AVG Allianz', title: 'Truppplaner für die Bärenfalle',
@@ -1276,7 +1308,7 @@ const STRINGS = {
     heroT: 'Kraft und Sterne der Helden',
     all: 'Alle', paste: 'Liste einfügen', copyNums: 'Meine Zahlen kopieren', clear: 'Alles löschen', see: 'Meine Trupps ansehen', showing: 'Helden anzeigen',
     leadT: 'Truppanführer', leadD: 'Die Anführer stehen fest. Jeder weitere Platz geht an deinen stärksten freien Helden des passenden Typs, beginnend mit der Hauptrally.',
-    minStar: 'Mindeststerne für Anführer von Beitrittstrupps', minStarN: 'Ein Anführer darunter wechselt zu den Unterstützungshelden, und sein Trupp bleibt leer.',
+    minStar: 'Mindeststerne für Anführer von Beitrittstrupps', minStarN: 'Ein Anführer darunter wechselt zu den Unterstützungshelden, und sein Trupp schickt nur Truppen.',
     useJ: 'Jeronimo verwenden?', yes: 'Ja, wenn ich diesen Helden besitze', no: 'Nein, weglassen', jNote: 'Das ändert nur die Helden, nicht die Truppenzahlen.',
     troopT: 'Truppenzahlen', troopD: 'Alle Trupps nutzen dasselbe Verhältnis. Infanterie und Lanzenträger werden aufgerundet, Schützen füllen den Rest auf.',
     capJ: 'Truppen pro Beitrittsmarsch', capM: 'Truppen in deinem Hauptrally-Marsch (optional)', capMph: 'Leer zeigt %', reset: 'Anführer und Truppen zurücksetzen',
@@ -1291,7 +1323,7 @@ const STRINGS = {
     ePower: 'Die Kraft muss eine Zahl ab 0 sein.', ePct: 'Prozentwerte müssen zwischen 0 und 100 liegen.', eSum: 'Infanterie und Lanzenträger dürfen zusammen nicht mehr als 100 % ergeben.', eCap: 'Die Truppenzahl muss zwischen 1 und {n} liegen.', eLast: 'Die letzte gültige Zahl wird weiter verwendet.',
     okReset: 'Anführer und Truppen zurückgesetzt', okSquads: 'Trupps kopiert', okNums: 'Zahlen kopiert. Füge sie zum Sichern in eine Notiz ein.', copyFail: 'Kopieren ist in diesem Browser gesperrt',
     impNone: 'Es gibt nichts zu lesen. Jede Zeile braucht einen Heldennamen mit Sternen oder Kraft.', impDone: 'Aktualisierte Helden: {n}', cleared: 'Heldenzahlen gelöscht',
-    txtHead: 'Trupps für die Bärenfalle (Anführer zuerst)', txtTroops: 'Truppen pro Beitritt', langTitle: 'Sprache auswählen', langDesc: 'Du kannst sie jederzeit oben ändern.', langPick: 'Sprache auswählen', recommended: 'Empfohlen', langDone: 'Sprache auf Deutsch geändert', basic: 'Einfach', advanced: 'Erweitert', basicN: 'Nur Sterne', advancedN: 'Sterne und Kraft', basicD: 'Tippe bei jedem Helden, den du besitzt, auf seine Sternstufe. Tippe noch einmal auf denselben Stern, um ihn zu löschen. Helden ohne Sterne kommen nie in einen Trupp.', advancedD: 'Wähle bei jedem Helden, den du besitzt, die Sterne und gib die Kraft als {x} oder {y} ein. Helden ohne Kraft kommen nie in einen Trupp.', savedN: 'Die Zahlen werden nur auf diesem Gerät gespeichert.', estimate: 'Schätzung: Der einfache Modus ordnet Helden nach Sternen, dann nach neuerer Generation. Für Trupps nach deiner echten Stärke nutze den erweiterten Modus und gib die Kraft ein.', rMissingB: 'Keine Sterne für {h} gewählt.', nMainB: 'Deine Hauptrally hat keinen Anführer. Wähle die Sterne von {h} oder in den Einstellungen einen anderen Anführer.', modeL: 'Eingabeart für Helden', revT: 'Prüfe deine Liste', revD: 'Gespeichert wird erst, wenn du auf den grünen Knopf drückst. Helden, die nicht in der Liste stehen, behalten ihre Zahlen.', tOk: 'Erkannt', tFix: 'Korrigiert aus „{h}“', tPick: 'Held auswählen', tDup: 'Doppelt', tNum: 'Zahlen prüfen', skip: 'Diese Zeile überspringen', skipped: 'Übersprungen', useN: 'Helden speichern: {n}', back: 'Zurück', noNums: 'Nicht verwendete Zeilen ohne Zahlen: {n}', revFix: 'Korrigiere oder überspringe zuerst die rot markierten Zeilen.', revNone: 'Alle Zeilen sind übersprungen, es gibt nichts zu speichern.', change: 'Ändern', swapN: 'Wenn du einen Helden wählst, der schon einen anderen Trupp anführt, tauschen die beiden Trupps ihre Anführer.', nav: 'Hauptbereiche'
+    txtHead: 'Trupps für die Bärenfalle (Anführer zuerst)', txtTroops: 'Truppen pro Beitritt', langTitle: 'Sprache auswählen', langDesc: 'Du kannst sie jederzeit oben ändern.', langPick: 'Sprache auswählen', recommended: 'Empfohlen', langDone: 'Sprache auf Deutsch geändert', basic: 'Einfach', advanced: 'Erweitert', basicN: 'Nur Sterne', advancedN: 'Sterne und Kraft', basicD: 'Tippe bei jedem Helden, den du besitzt, auf seine Sternstufe. Tippe noch einmal auf denselben Stern, um ihn zu löschen. Helden ohne Sterne kommen nie in einen Trupp.', advancedD: 'Wähle bei jedem Helden, den du besitzt, die Sterne und gib die Kraft als {x} oder {y} ein. Helden ohne Kraft kommen nie in einen Trupp.', savedN: 'Die Zahlen werden nur auf diesem Gerät gespeichert.', estimate: 'Schätzung: Der einfache Modus ordnet Helden nach Sternen, dann nach neuerer Generation. Für Trupps nach deiner echten Stärke nutze den erweiterten Modus und gib die Kraft ein.', rMissingB: 'Keine Sterne für {h} gewählt.', nMainB: 'Deine Hauptrally hat keinen Anführer. Wähle die Sterne von {h} oder in den Einstellungen einen anderen Anführer.', modeL: 'Eingabeart für Helden', revT: 'Prüfe deine Liste', revD: 'Gespeichert wird erst, wenn du auf den grünen Knopf drückst. Helden, die nicht in der Liste stehen, behalten ihre Zahlen.', tOk: 'Erkannt', tFix: 'Korrigiert aus „{h}“', tPick: 'Held auswählen', tDup: 'Doppelt', tNum: 'Zahlen prüfen', skip: 'Diese Zeile überspringen', skipped: 'Übersprungen', useN: 'Helden speichern: {n}', back: 'Zurück', noNums: 'Nicht verwendete Zeilen ohne Zahlen: {n}', revFix: 'Korrigiere oder überspringe zuerst die rot markierten Zeilen.', revNone: 'Alle Zeilen sind übersprungen, es gibt nichts zu speichern.', change: 'Ändern', swapN: 'Wenn du einen Helden wählst, der schon einen anderen Trupp anführt, tauschen die beiden Trupps ihre Anführer.', noHeroes: 'Schicke nur Truppen, ohne Helden.', viewMine: 'Meine Trupps', viewRef: 'Beispieltrupps', refTag: 'Beispiel', refT: 'Nur als Beispiel: XPROs Aufstellung für das Team Bärenfalle 1', refD: 'Dieses Beispiel zeigt, wie deine Trupps aussehen werden. Das sind nicht deine Helden. Trage für eigene Trupps deine Helden unter Heldenkraft ein und prüfe dann Anführer und Truppen unter Einstellungen.', nav: 'Hauptbereiche'
   },
   fr: {
     locale: 'fr-FR', eyebrow: 'État 2931 • Alliance AVG', title: "Créateur d'escouades pour le Piège à ours",
@@ -1303,7 +1335,7 @@ const STRINGS = {
     heroT: 'Puissance et étoiles des héros',
     all: 'Tous', paste: 'Coller une liste', copyNums: 'Copier mes chiffres', clear: 'Tout effacer', see: 'Voir mes escouades', showing: 'Afficher les héros',
     leadT: "Chefs d'escouade", leadD: 'Les chefs sont fixes. Chaque autre place revient à votre héros libre le plus fort du bon type, en commençant par le ralliement principal.',
-    minStar: 'Étoiles minimum pour un chef de participation', minStarN: 'Un chef en dessous rejoint les héros de soutien et son escouade reste vide.',
+    minStar: 'Étoiles minimum pour un chef de participation', minStarN: 'Un chef en dessous rejoint les héros de soutien et son escouade envoie seulement des troupes.',
     useJ: 'Utiliser Jeronimo ?', yes: 'Oui, si je possède ce héros', no: 'Non, ne pas utiliser ce héros', jNote: 'Cela change seulement les héros, pas les troupes.',
     troopT: 'Nombre de troupes', troopD: "Toutes les escouades utilisent la même répartition. L'infanterie et les lanciers sont arrondis au supérieur, les tireurs d'élite complètent le reste.",
     capJ: 'Troupes par marche de participation', capM: 'Troupes dans votre marche de ralliement principal (facultatif)', capMph: 'Vide : affiche les %', reset: 'Réinitialiser chefs et troupes',
@@ -1318,7 +1350,7 @@ const STRINGS = {
     ePower: 'La puissance doit être un nombre supérieur ou égal à 0.', ePct: 'Les pourcentages doivent être compris entre 0 et 100.', eSum: "L'infanterie et les lanciers ne peuvent pas dépasser 100 % au total.", eCap: 'Le nombre de troupes doit être compris entre 1 et {n}.', eLast: 'Le dernier nombre valide reste utilisé.',
     okReset: 'Chefs et troupes réinitialisés', okSquads: 'Escouades copiées', okNums: 'Chiffres copiés. Collez-les dans une note pour les conserver.', copyFail: 'La copie est bloquée dans ce navigateur',
     impNone: 'Rien à lire. Chaque ligne doit contenir un nom de héros avec des étoiles ou une puissance.', impDone: 'Héros mis à jour : {n}', cleared: 'Chiffres des héros effacés',
-    txtHead: 'Escouades du Piège à ours (chef en premier)', txtTroops: 'Troupes de participation', langTitle: 'Choisissez votre langue', langDesc: 'Vous pouvez changer à tout moment en haut.', langPick: 'Choisir la langue', recommended: 'Recommandé', langDone: 'Langue changée en Français', basic: 'Simple', advanced: 'Avancé', basicN: 'Étoiles seulement', advancedN: 'Étoiles et puissance', basicD: "Touchez le niveau d'étoiles de chaque héros que vous possédez. Touchez à nouveau la même étoile pour l'effacer. Les héros sans étoiles ne sont jamais placés dans une escouade.", advancedD: 'Choisissez les étoiles et saisissez la puissance de chaque héros que vous possédez, sous la forme {x} ou {y}. Les héros sans puissance ne sont jamais placés dans une escouade.', savedN: 'Les chiffres sont enregistrés uniquement sur cet appareil.', estimate: 'Estimation : le mode Simple classe les héros par étoiles, puis par génération la plus récente. Pour des escouades selon votre force réelle, utilisez le mode Avancé et saisissez la puissance.', rMissingB: 'Étoiles non choisies pour {h}.', nMainB: "Votre ralliement principal n'a pas de chef. Choisissez les étoiles de {h} ou un autre chef dans Réglages.", modeL: 'Mode de saisie des héros', revT: 'Vérifiez votre liste', revD: "Rien n'est enregistré tant que vous n'appuyez pas sur le bouton vert. Les héros absents de la liste gardent leurs chiffres.", tOk: 'Reconnu', tFix: 'Corrigé depuis « {h} »', tPick: 'Choisissez le héros', tDup: 'En double', tNum: 'Vérifiez les chiffres', skip: 'Ignorer cette ligne', skipped: 'Ignorée', useN: 'Enregistrer les héros : {n}', back: 'Retour', noNums: 'Lignes sans chiffres, non utilisées : {n}', revFix: "Corrigez ou ignorez d'abord les lignes marquées en rouge.", revNone: "Toutes les lignes sont ignorées, il n'y a rien à enregistrer.", change: 'Changer', swapN: 'Si vous choisissez un héros qui dirige déjà une autre escouade, les deux escouades échangent leurs chefs.', nav: 'Sections principales'
+    txtHead: 'Escouades du Piège à ours (chef en premier)', txtTroops: 'Troupes de participation', langTitle: 'Choisissez votre langue', langDesc: 'Vous pouvez changer à tout moment en haut.', langPick: 'Choisir la langue', recommended: 'Recommandé', langDone: 'Langue changée en Français', basic: 'Simple', advanced: 'Avancé', basicN: 'Étoiles seulement', advancedN: 'Étoiles et puissance', basicD: "Touchez le niveau d'étoiles de chaque héros que vous possédez. Touchez à nouveau la même étoile pour l'effacer. Les héros sans étoiles ne sont jamais placés dans une escouade.", advancedD: 'Choisissez les étoiles et saisissez la puissance de chaque héros que vous possédez, sous la forme {x} ou {y}. Les héros sans puissance ne sont jamais placés dans une escouade.', savedN: 'Les chiffres sont enregistrés uniquement sur cet appareil.', estimate: 'Estimation : le mode Simple classe les héros par étoiles, puis par génération la plus récente. Pour des escouades selon votre force réelle, utilisez le mode Avancé et saisissez la puissance.', rMissingB: 'Étoiles non choisies pour {h}.', nMainB: "Votre ralliement principal n'a pas de chef. Choisissez les étoiles de {h} ou un autre chef dans Réglages.", modeL: 'Mode de saisie des héros', revT: 'Vérifiez votre liste', revD: "Rien n'est enregistré tant que vous n'appuyez pas sur le bouton vert. Les héros absents de la liste gardent leurs chiffres.", tOk: 'Reconnu', tFix: 'Corrigé depuis « {h} »', tPick: 'Choisissez le héros', tDup: 'En double', tNum: 'Vérifiez les chiffres', skip: 'Ignorer cette ligne', skipped: 'Ignorée', useN: 'Enregistrer les héros : {n}', back: 'Retour', noNums: 'Lignes sans chiffres, non utilisées : {n}', revFix: "Corrigez ou ignorez d'abord les lignes marquées en rouge.", revNone: "Toutes les lignes sont ignorées, il n'y a rien à enregistrer.", change: 'Changer', swapN: 'Si vous choisissez un héros qui dirige déjà une autre escouade, les deux escouades échangent leurs chefs.', noHeroes: 'Envoyez seulement des troupes, sans héros.', viewMine: 'Mes escouades', viewRef: 'Escouades de référence', refTag: 'Référence', refT: "À titre de référence : configuration de XPRO pour l'équipe Piège à ours 1", refD: 'Cet exemple montre à quoi ressembleront vos escouades. Ce ne sont pas vos héros. Pour créer les vôtres, saisissez vos héros dans Puissance, puis vérifiez vos chefs et vos troupes dans Réglages.', nav: 'Sections principales'
   },
   it: {
     locale: 'it-IT', eyebrow: 'Stato 2931 • Alleanza AVG', title: 'Creatore di Squadre per la Trappola per Orsi',
@@ -1330,7 +1362,7 @@ const STRINGS = {
     heroT: 'Potere e stelle degli eroi',
     all: 'Tutti', paste: 'Incolla un elenco', copyNums: 'Copia i miei numeri', clear: 'Cancella tutto', see: 'Vedi le mie squadre', showing: 'Mostra eroi',
     leadT: 'Leader delle squadre', leadD: 'I leader sono fissi. Ogni altro posto va al tuo eroe libero più forte del tipo giusto, a partire dal raduno principale.',
-    minStar: 'Stelle minime per un leader di supporto', minStarN: 'Un leader con meno stelle passa agli eroi di riserva e la sua squadra resta vuota.',
+    minStar: 'Stelle minime per un leader di supporto', minStarN: 'Un leader con meno stelle passa agli eroi di riserva e la sua squadra invia solo truppe.',
     useJ: 'Usare Jeronimo?', yes: 'Sì, se possiedo questo eroe', no: 'No, escludi questo eroe', jNote: 'Cambia solo gli eroi, non le truppe.',
     troopT: 'Numero di truppe', troopD: 'Tutte le squadre usano la stessa proporzione. Fanteria e Lancieri sono arrotondati per eccesso, i Tiratori completano il resto.',
     capJ: 'Truppe per marcia di supporto', capM: 'Truppe nella marcia del raduno principale (facoltativo)', capMph: 'Vuoto mostra %', reset: 'Ripristina leader e truppe',
@@ -1345,7 +1377,7 @@ const STRINGS = {
     ePower: 'Il potere deve essere un numero pari o superiore a 0.', ePct: 'Le percentuali devono essere tra 0 e 100.', eSum: 'Fanteria e Lancieri non possono superare il 100% in totale.', eCap: 'Le truppe devono essere tra 1 e {n}.', eLast: 'Resta in uso l’ultimo numero valido.',
     okReset: 'Leader e truppe ripristinati', okSquads: 'Squadre copiate', okNums: 'Numeri copiati. Incollali in una nota per conservarli.', copyFail: 'La copia è bloccata in questo browser',
     impNone: "Non c'è nulla da leggere. Ogni riga deve contenere il nome di un eroe con stelle o potere.", impDone: 'Eroi aggiornati: {n}', cleared: 'Numeri degli eroi cancellati',
-    txtHead: 'Squadre per la Trappola per Orsi (prima il leader)', txtTroops: 'Truppe di supporto', langTitle: 'Scegli la tua Lingua', langDesc: 'Puoi cambiarla in qualsiasi momento in alto.', langPick: 'Seleziona lingua', recommended: 'Consigliata', langDone: 'Lingua cambiata in Italiano', basic: 'Base', advanced: 'Avanzata', basicN: 'Solo stelle', advancedN: 'Stelle e potere', basicD: 'Tocca il livello di stelle di ogni eroe che possiedi. Tocca di nuovo la stessa stella per cancellarla. Gli eroi senza stelle non vengono mai messi in una squadra.', advancedD: 'Scegli le stelle e scrivi il potere di ogni eroe che possiedi, come {x} o {y}. Gli eroi senza potere non vengono mai messi in una squadra.', savedN: 'I numeri vengono salvati solo su questo dispositivo.', estimate: 'Stima: la modalità Base ordina gli eroi per stelle, poi per generazione più recente. Per squadre basate sulla tua forza reale, usa la modalità Avanzata e inserisci il potere.', rMissingB: 'Stelle non scelte per {h}.', nMainB: 'Il tuo raduno principale non ha un leader. Scegli le stelle di {h} o un altro leader in Impostazioni.', modeL: 'Modalità di inserimento degli eroi', revT: 'Controlla il tuo elenco', revD: "Nulla viene salvato finché non premi il pulsante verde. Gli eroi non presenti nell'elenco mantengono i loro numeri.", tOk: 'Riconosciuto', tFix: 'Corretto da “{h}”', tPick: "Scegli l'eroe", tDup: 'Ripetuto', tNum: 'Controlla i numeri', skip: 'Salta questa riga', skipped: 'Saltata', useN: 'Salva eroi: {n}', back: 'Indietro', noNums: 'Righe senza numeri, non usate: {n}', revFix: 'Prima correggi o salta le righe segnate in rosso.', revNone: "Tutte le righe sono state saltate, quindi non c'è nulla da salvare.", change: 'Cambia', swapN: "Se scegli un eroe che guida già un'altra squadra, le due squadre si scambiano i leader.", nav: 'Sezioni principali'
+    txtHead: 'Squadre per la Trappola per Orsi (prima il leader)', txtTroops: 'Truppe di supporto', langTitle: 'Scegli la tua Lingua', langDesc: 'Puoi cambiarla in qualsiasi momento in alto.', langPick: 'Seleziona lingua', recommended: 'Consigliata', langDone: 'Lingua cambiata in Italiano', basic: 'Base', advanced: 'Avanzata', basicN: 'Solo stelle', advancedN: 'Stelle e potere', basicD: 'Tocca il livello di stelle di ogni eroe che possiedi. Tocca di nuovo la stessa stella per cancellarla. Gli eroi senza stelle non vengono mai messi in una squadra.', advancedD: 'Scegli le stelle e scrivi il potere di ogni eroe che possiedi, come {x} o {y}. Gli eroi senza potere non vengono mai messi in una squadra.', savedN: 'I numeri vengono salvati solo su questo dispositivo.', estimate: 'Stima: la modalità Base ordina gli eroi per stelle, poi per generazione più recente. Per squadre basate sulla tua forza reale, usa la modalità Avanzata e inserisci il potere.', rMissingB: 'Stelle non scelte per {h}.', nMainB: 'Il tuo raduno principale non ha un leader. Scegli le stelle di {h} o un altro leader in Impostazioni.', modeL: 'Modalità di inserimento degli eroi', revT: 'Controlla il tuo elenco', revD: "Nulla viene salvato finché non premi il pulsante verde. Gli eroi non presenti nell'elenco mantengono i loro numeri.", tOk: 'Riconosciuto', tFix: 'Corretto da “{h}”', tPick: "Scegli l'eroe", tDup: 'Ripetuto', tNum: 'Controlla i numeri', skip: 'Salta questa riga', skipped: 'Saltata', useN: 'Salva eroi: {n}', back: 'Indietro', noNums: 'Righe senza numeri, non usate: {n}', revFix: 'Prima correggi o salta le righe segnate in rosso.', revNone: "Tutte le righe sono state saltate, quindi non c'è nulla da salvare.", change: 'Cambia', swapN: "Se scegli un eroe che guida già un'altra squadra, le due squadre si scambiano i leader.", noHeroes: 'Invia solo truppe, senza eroi.', viewMine: 'Le mie squadre', viewRef: 'Squadre di riferimento', refTag: 'Riferimento', refT: 'Solo riferimento: configurazione di XPRO per la squadra Trappola per Orsi 1', refD: 'Questo esempio mostra come appariranno le tue squadre. Questi non sono i tuoi eroi. Per creare le tue, inserisci i tuoi eroi in Potere Eroi, poi controlla leader e truppe in Impostazioni.', nav: 'Sezioni principali'
   }
 };
 
@@ -1361,6 +1393,7 @@ const STRINGS = {
   const freshSetup = () => ({ ...DEFAULT_SETUP, leaders: DEFAULT_SETUP.leaders.slice() });
   const state = { numbers: {}, setup: freshSetup() };
   const rows = {};
+  let chosenView = null; // 'mine' or 'reference' once the person picks one; until then an empty page shows the reference
   const NUMBER_FIELDS = ['pct-inf', 'pct-lan', 'cap-join', 'cap-main'];
   let modalAction = null;
   let modalBack = null;
@@ -1378,7 +1411,7 @@ const STRINGS = {
         if (!n) return;
         state.numbers[name] = {
           power: whole(n.power, 1e9) ? n.power : null,
-          star: whole(n.star, 5) && n.star > 0 ? n.star : null
+          star: n.star >= 1 && n.star <= 5 ? Math.floor(n.star) : null // earlier versions allowed 4.4
         };
       });
       const s = saved.setup || {};
@@ -1405,16 +1438,16 @@ const STRINGS = {
     ? `<img class="portrait" src="data:image/webp;base64,${PORTRAITS[name]}" alt="" width="112" height="112">`
     : '<span class="portrait none" aria-hidden="true">?</span>');
 
-  function troopsHtml(slot) {
-    const { setup } = state;
+  function troopsHtml(slot, setup) {
     const capacity = slot === 0 ? setup.mainCap : setup.joinerCap;
     const counts = capacity ? troopCounts(capacity, setup) : null;
     const share = { Infantry: setup.infantry, Lancer: setup.lancer, Marksman: 10000 - setup.infantry - setup.lancer };
     return `<p class="troops-label">${t('send')}</p><dl class="troops">${TYPES.map(type => `<div><dt class="type ${type}">${t(type)}</dt><dd>${counts ? num(counts[type]) : pct(share[type])}</dd></div>`).join('')}</dl>`;
   }
 
-  function squadHtml(squad, slot) {
-    const title = `<h3 class="card-title">${squadName(slot)}</h3>`;
+  function squadHtml(squad, slot, setup, isReference) {
+    const capacity = slot === 0 ? setup.mainCap : setup.joinerCap;
+    const top = `<div class="squad-top"><h3 class="card-title">${squadName(slot)}</h3><span class="squad-tags">${isReference ? `<span class="pill-badge amber">${t('refTag')}</span>` : ''}<span class="pill-badge">${capacity ? t('troops', { n: num(capacity) }) : t('share')}</span></span></div>`;
     if (squad.reason) {
       const why = {
         none: t('rNone'),
@@ -1422,16 +1455,15 @@ const STRINGS = {
         missing: t(squad.leader === 'Jeronimo' && !state.setup.useJeronimo ? 'rOff' : state.setup.mode === 'basic' ? 'rMissingB' : 'rMissing', { h: squad.leader }),
         stars: t('rStars', { h: squad.leader, m: num(state.setup.minStar), s: num((state.numbers[squad.leader] || {}).star || 0) })
       }[squad.reason];
-      return `<article class="card squad empty">${title}<p>${why}</p></article>`;
+      return `<article class="card squad empty">${top}<p><b>${t('noHeroes')}</b> ${why}</p>${troopsHtml(slot, setup)}</article>`;
     }
-    const capacity = slot === 0 ? state.setup.mainCap : state.setup.joinerCap;
     return `<article class="card squad${slot === 0 ? ' main' : ''}">
-      <div class="squad-top">${title}<span class="pill-badge">${capacity ? t('troops', { n: num(capacity) }) : t('share')}</span></div>
+      ${top}
       <ol class="trio">${squad.heroes.map((hero, i) => `<li class="${i === 0 ? 'lead' : ''}">
         <span class="slot-tag">${t(`slot${i + 1}`)}</span>
         ${portrait(hero.name)}<b>${hero.name || t('noneLeft')}</b><span class="type ${hero.type}">${t(hero.type)}</span>
       </li>`).join('')}</ol>
-      ${troopsHtml(slot)}
+      ${troopsHtml(slot, setup)}
     </article>`;
   }
 
@@ -1439,20 +1471,30 @@ const STRINGS = {
     const { squads, bench } = buildSquads(state.numbers, state.setup);
     const entered = ROSTER.filter(({ name }) => isEntered(state.numbers[name], state.setup.mode));
     $('entered-pill').textContent = t('entered', { a: entered.length, b: ROSTER.length });
-    $('squads-empty').classList.toggle('hidden', entered.length > 0);
-    $('squads-filled').classList.toggle('hidden', entered.length === 0);
-    $('main-squad').innerHTML = squadHtml(squads[0], 0);
-    $('joiner-squads').innerHTML = squads.slice(1).map((s, i) => squadHtml(s, i + 1)).join('');
+    const isReference = (chosenView || (entered.length ? 'mine' : 'reference')) === 'reference';
+    document.querySelectorAll('[data-view]').forEach(b => {
+      const active = (b.dataset.view === 'reference') === isReference;
+      b.classList.toggle('active', active);
+      b.setAttribute('aria-pressed', active);
+    });
+    const shown = isReference ? REFERENCE.map(names => ({ leader: names[0] || NO_HERO, reason: names.length ? null : 'none', heroes: names.map(name => ({ name, type: typeOf(name) })) })) : squads;
+    const setup = isReference ? DEFAULT_SETUP : state.setup;
+    $('reference-note').classList.toggle('hidden', !isReference);
+    $('squads-empty').classList.toggle('hidden', isReference || entered.length > 0);
+    $('squads-filled').classList.toggle('hidden', !isReference && entered.length === 0);
+    $('main-squad').innerHTML = squadHtml(shown[0], 0, setup, isReference);
+    $('joiner-squads').innerHTML = shown.slice(1).map((s, i) => squadHtml(s, i + 1, setup, isReference)).join('');
+    $('copy-squads').classList.toggle('hidden', isReference);
 
-    $('estimate-note').classList.toggle('hidden', state.setup.mode !== 'basic');
+    $('estimate-note').classList.toggle('hidden', isReference || state.setup.mode !== 'basic');
     const notes = [];
     if (squads[0].reason) notes.push(squads[0].leader ? t(state.setup.mode === 'basic' ? 'nMainB' : 'nMain', { h: squads[0].leader }) : t('nMain0'));
     const low = squads.filter(s => s.reason === 'stars').map(s => s.leader);
     if (low.length) notes.push(t('nStars', { h: low.join(', '), m: num(state.setup.minStar) }));
     $('squad-notice').innerHTML = `<ul>${notes.map(n => `<li>${n}</li>`).join('')}</ul>`;
-    $('squad-notice').classList.toggle('hidden', !notes.length);
+    $('squad-notice').classList.toggle('hidden', isReference || !notes.length);
 
-    $('bench-card').classList.toggle('hidden', !bench.length);
+    $('bench-card').classList.toggle('hidden', isReference || !bench.length);
     $('bench').innerHTML = bench.map(name => `<span>${portrait(name)}${name}</span>`).join('');
 
     const place = {};
@@ -1467,11 +1509,12 @@ const STRINGS = {
     return squads;
   }
 
-  function update() { save(); render(); }
+  /* Any change to the person's own numbers or setup goes back to their squads */
+  function update() { chosenView = null; save(); render(); }
 
   function squadsText() {
     const { squads } = buildSquads(state.numbers, state.setup);
-    const lines = squads.map((s, slot) => (s.reason ? null : `${squadName(slot)}: ${s.heroes.map(h => h.name || `${t(h.type)} (${t('noneLeft')})`).join(', ')}`)).filter(Boolean);
+    const lines = squads.map((s, slot) => (s.reason ? `${squadName(slot)}: ${t('noHeroes')}` : `${squadName(slot)}: ${s.heroes.map(h => h.name || `${t(h.type)} (${t('noneLeft')})`).join(', ')}`));
     const c = troopCounts(state.setup.joinerCap, state.setup);
     return [t('txtHead'), ...lines, `${t('txtTroops')}: ${TYPES.map(type => `${t(type)} ${num(c[type])}`).join(', ')}`].join('\n');
   }
@@ -1912,6 +1955,10 @@ const STRINGS = {
     applyLanguage(savedLanguage());
     document.querySelectorAll('[data-tab]').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
     document.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.go)));
+    $('view-tray').addEventListener('click', e => {
+      const button = e.target.closest('[data-view]');
+      if (button) { chosenView = button.dataset.view; render(); }
+    });
     $('type-filters').addEventListener('click', e => {
       const chip = e.target.closest('[data-type]');
       if (!chip) return;
@@ -1952,7 +1999,7 @@ const STRINGS = {
     });
     reserveCoveredStrip();
     window.addEventListener('resize', reserveCoveredStrip);
-    switchTab(Object.values(state.numbers).some(n => isEntered(n, state.setup.mode)) ? 'squads' : 'heroes');
+    switchTab('squads');
   }
 
   init();

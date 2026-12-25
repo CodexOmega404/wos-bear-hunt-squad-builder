@@ -54,7 +54,12 @@ async function checkWidth(browser, base, width) {
     await page.click('#open-clear');
     await page.click('#modal-ok');
     await tab('squads');
-    if (!await page.isVisible('#squads-empty')) problems.push(`${where}: no empty message`);
+    /* Nothing entered: the labelled reference shows, and "My squads" says what to do */
+    if (!await page.isVisible('#reference-note') || await page.isVisible('#copy-squads')) problems.push(`${where}: reference squads are not shown or not labelled`);
+    if (await page.locator('.squad .pill-badge.amber').count() !== 7) problems.push(`${where}: a reference squad has no label`);
+    await look('reference');
+    await page.click('[data-view="mine"]');
+    if (!await page.isVisible('#squads-empty') || await page.isVisible('#reference-note')) problems.push(`${where}: no empty message`);
     await look('empty');
 
     /* Basic: every hero at 4 stars except Jessie, who then cannot lead */
@@ -80,6 +85,8 @@ async function checkWidth(browser, base, width) {
     const names = await page.$$eval('.trio b', list => list.map(b => b.textContent).join());
     if (expected === null) expected = names;
     if (names !== expected) problems.push(`${where}: squads differ from the first language`);
+    if (await page.isVisible('#reference-note')) problems.push(`${where}: reference still shown after entering heroes`);
+    if (await page.locator('.squad.empty .troops dd').count() !== 6) problems.push(`${where}: a squad without heroes has no troop numbers`);
     await look('squads');
     await tab('setup');
     await page.fill('#pct-inf', '60');

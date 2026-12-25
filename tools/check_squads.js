@@ -7,8 +7,8 @@ const path = require('path');
 
 const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
 const code = html.slice(html.indexOf('/* SQUAD LOGIC START'), html.indexOf('/* SQUAD LOGIC END'));
-const { ROSTER, DEFAULT_SETUP, buildSquads, troopCounts, parsePower, parseDecimal, parseList, matchName } =
-  new Function(`${code}; return { ROSTER, DEFAULT_SETUP, buildSquads, troopCounts, parsePower, parseDecimal, parseList, matchName };`)();
+const { ROSTER, REFERENCE, DEFAULT_SETUP, buildSquads, troopCounts, parsePower, parseDecimal, parseList, matchName } =
+  new Function(`${code}; return { ROSTER, REFERENCE, DEFAULT_SETUP, buildSquads, troopCounts, parsePower, parseDecimal, parseList, matchName };`)();
 
 const setup = change => ({ ...DEFAULT_SETUP, mode: 'advanced', ...change });
 const all = change => {
@@ -64,6 +64,11 @@ const tests = {
       assert.strictEqual(new Set(placed).size, placed.length);
       used.forEach(h => { if (h.name) assert.strictEqual(ROSTER.find(r => r.name === h.name).type, h.type); });
     }
+  },
+  'the reference has 7 squads, one hero of each type and nobody twice'() {
+    assert.strictEqual(REFERENCE.length, 7);
+    assert.strictEqual(new Set(REFERENCE.flat()).size, REFERENCE.flat().length);
+    REFERENCE.filter(s => s.length).forEach(s => assert.deepStrictEqual(s.map(n => ROSTER.find(h => h.name === n).type).sort(), ['Infantry', 'Lancer', 'Marksman']));
   },
   'troop counts always add up to the march size'() {
     assert.deepStrictEqual(troopCounts(140000, setup()), { Infantry: 1400, Lancer: 1400, Marksman: 137200 });

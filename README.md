@@ -6,12 +6,16 @@ A single page for Whiteout Survival players in State 2931 (AVG Alliance). Enter 
 
 ## How squads are picked
 
-1. Leaders are fixed by squad. A joiner leader needs the minimum stars (4 unless changed). If not, that squad stays empty and the hero joins the support heroes.
+1. Leaders are fixed by squad. A joiner leader needs the minimum stars (4 unless changed). If not, the hero joins the support heroes. A squad without a leader sends troops only.
 2. Each squad has one Infantry, one Lancer and one Marksman hero.
 3. The open places go to the strongest free hero of each type, main rally first, then joiners in order. Equal powers follow the roster order.
 4. Infantry and Lancer troops round up, and Marksman fills the rest of the march.
 
 Basic mode asks for stars only and ranks heroes by stars, then newer generation. That is an estimate. Advanced mode ranks by power.
+
+## Reference squads
+
+Until someone enters heroes, the Squads tab shows a labelled example: XPRO's squads for the Bear Trap 1 team. To change it, edit `REFERENCE` in `index.html`. It lists hero names only, never powers.
 
 ## Pasted lists
 
