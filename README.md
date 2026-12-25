@@ -21,11 +21,17 @@ Until someone enters heroes, the Squads tab shows a labelled example: XPRO's squ
 
 `parseList` reads one hero per line in almost any layout. `matchName` corrects small spelling mistakes and also knows some names in other languages (`ALIASES`). If two heroes are equally close it picks neither. The person checks every line before anything is saved.
 
+## Setup codes
+
+A code (`BT1-` plus letters and digits) holds a named setup: stars, leaders, star minimum and troop settings, plus power levels in Advanced mode. There is no server, so the code itself is the data. It is not encrypted. `makeCode` writes it and `readCode` checks it, and the person sees what is inside before it replaces anything.
+
+`CODE_HEROES` numbers the heroes. Add new heroes at the end and never reorder it, or old codes break.
+
 ## Languages
 
 The 12 languages of the event guide are in `STRINGS`. The first visit asks for a language, unless the browser blocks saving. The choice is shared with the event guide. Hero names stay in English. The translations have not been reviewed by native speakers.
 
-To add a hero, add a line to `ROSTER` and a portrait to `PORTRAITS` in `index.html`. The portraits are game artwork that belongs to Century Games or its licensors.
+To add a hero, add a line to `ROSTER`, a portrait to `PORTRAITS` and the name at the end of `CODE_HEROES` in `index.html`. The portraits are game artwork that belongs to Century Games or its licensors.
 
 ## Check
 

@@ -31,10 +31,10 @@ async function checkWidth(browser, base, width) {
     const look = async view => {
       const bad = await page.evaluate(() => {
         const out = [];
-        const hit = document.body.innerText.match(/undefined|\[object|NaN|\{[a-z]\}/);
+        const hit = document.body.innerText.match(/github|undefined|\[object|NaN|\{[a-z]\}/);
         if (hit) out.push(`shows "${hit[0]}"`);
         if (document.documentElement.scrollWidth > window.innerWidth) out.push('page is wider than the screen');
-        document.querySelectorAll('button, .type, .pill-badge, .slot-tag, .trio b, .hero-id, .card-title, .leader-btn b, .ratio-btn b, .ratio-btn small, .pick b, .pick small, .review-row input, .power-box input, dd').forEach(el => {
+        document.querySelectorAll('button, .type, .pill-badge, .slot-tag, .trio b, .hero-id, .card-title, .leader-btn b, .ratio-btn b, .apply-hero, #modal-title, #setup-name, #share-name, .ratio-btn small, .pick b, .pick small, .review-row input, .power-box input, dd').forEach(el => {
           if (el.offsetParent && el.scrollWidth > el.clientWidth + 1 && getComputedStyle(el).display !== 'inline') out.push(`text cut off: ${(el.value || el.textContent).trim().slice(0, 40)}`);
         });
         [...document.querySelectorAll('.hero-row, .review-edit')].filter(el => el.offsetParent).forEach(row => {
@@ -142,6 +142,36 @@ async function checkWidth(browser, base, width) {
     if (await page.isVisible('#modal')) problems.push(`${where}: a corrected list was not saved`);
     const saved = await page.evaluate(() => { const n = JSON.parse(localStorage.getItem('wos_bear_trap_squads_v1')).numbers; return ['Mia', 'Hendrik', 'Sonya', 'Gatot', 'Edith'].map(h => `${n[h].star}:${n[h].power}`).join(' '); });
     if (saved !== '5:2222222 4:3333333 5:4444444 2:5555555 4:1229567') problems.push(`${where}: saved ${saved}`);
+
+    /* Setup codes: make one, clear everything, then get it all back after a look at what is inside */
+    await tab('squads');
+    const squadsShown = () => page.$$eval('.trio b', list => list.map(b => b.textContent).join());
+    const before = await squadsShown();
+    await page.click('#tab-squads [data-open="share"]');
+    if (!await page.isDisabled('#modal-ok')) problems.push(`${where}: a code without a name`);
+    await page.fill('#share-name', '<b>XPRO</b> Bear Squad');
+    const code = await page.inputValue('#share-code');
+    await look('share');
+    await page.click('#modal-x');
+    await tab('heroes');
+    await page.click('#open-clear');
+    await page.click('#modal-ok');
+    await tab('squads');
+    if (!await page.isDisabled('#tab-squads [data-open="share"]')) problems.push(`${where}: an empty setup can be shared`);
+    await page.click('#tab-squads [data-open="code"]');
+    await page.fill('#code-text', code.slice(0, -3));
+    await page.click('#modal-ok');
+    if (!await page.isVisible('#code-error')) problems.push(`${where}: a cut-off code gives no error`);
+    await look('code');
+    await page.fill('#code-text', `hi ${code} bye`);
+    await page.click('#modal-ok');
+    if (await page.textContent('#modal-title') !== '<b>XPRO</b> Bear Squad') problems.push(`${where}: setup name is wrong before use`);
+    if (await page.isVisible('#squads-empty') || !await page.isVisible('#reference-note')) problems.push(`${where}: the code was used before the yes`);
+    await look('apply');
+    await page.click('#modal-ok');
+    if (await squadsShown() !== before) problems.push(`${where}: squads differ after using the code`);
+    if (await page.textContent('#setup-name') !== '<b>XPRO</b> Bear Squad' || !await page.isVisible('#setup-name')) problems.push(`${where}: setup name is not shown`);
+    await look('named');
 
     /* Leaders: picking one who already leads swaps the two squads */
     await tab('setup');

@@ -7,8 +7,8 @@ const path = require('path');
 
 const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
 const code = html.slice(html.indexOf('/* SQUAD LOGIC START'), html.indexOf('/* SQUAD LOGIC END'));
-const { ROSTER, RATIOS, REFERENCE, DEFAULT_SETUP, buildSquads, troopCounts, parsePower, parseDecimal, parseList, matchName } =
-  new Function(`${code}; return { ROSTER, RATIOS, REFERENCE, DEFAULT_SETUP, buildSquads, troopCounts, parsePower, parseDecimal, parseList, matchName };`)();
+const { ROSTER, RATIOS, REFERENCE, DEFAULT_SETUP, buildSquads, troopCounts, parsePower, parseDecimal, parseList, matchName, makeCode, readCode, CODE_HEROES } =
+  new Function(`${code}; return { ROSTER, RATIOS, REFERENCE, DEFAULT_SETUP, buildSquads, troopCounts, parsePower, parseDecimal, parseList, matchName, makeCode, readCode, CODE_HEROES };`)();
 
 const setup = change => ({ ...DEFAULT_SETUP, mode: 'advanced', ...change });
 const all = change => {
@@ -122,6 +122,49 @@ const tests = {
     assert.strictEqual(parseList('Mia Gatot 5').rows[0].hero, null);
     ['Mia 9 1234567', 'Mia 9', 'Mia,5,123,456', 'Mia 5 4 1234567', 'Mia 5 12', 'Mia -5', 'Mia\tLancer\t3\t7\t1234567', 'Mia 5 99999999999']
       .forEach(text => assert.strictEqual(parseList(text).rows[0].unsure, true, text));
+  },
+  'a setup code gives back exactly the same setup'() {
+    assert.deepStrictEqual([...CODE_HEROES].sort(), ROSTER.map(h => h.name).sort());
+    assert.strictEqual(CODE_HEROES.slice(0, 28).join(), 'Hendrik,Sonya,Gatot,Bradley,Gordon,Edith,Wayne,Renee,Wu Ming,Gwen,Norah,Hector,Lynn,Reina,Ahmose,Greg,Mia,Logan,Alonso,Philly,Flint,Zinman,Molly,Natalia,Jeronimo,Seo-yoon,Jasser,Jessie');
+    for (let round = 0; round < 300; round += 1) {
+      const numbers = {};
+      ROSTER.forEach((h, i) => {
+        const n = (i * 7919 + round * 104729) % 9973;
+        numbers[h.name] = { star: n % 6 || null, power: n % 4 ? (n * n * 97) % 1e9 : n % 8 ? 0 : null };
+      });
+      const mine = {
+        name: ['XPRO Bear Squad', '곰 사냥 1팀', 'فريق الدب', '🐻 BT1-Team', 'x'][round % 5],
+        numbers,
+        setup: setup({ leaders: ['Jessie', '', 'Mia', 'Reina', 'Hendrik', 'Jeronimo', ''], minStar: round % 5 + 1, useJeronimo: round % 2 === 0, ownRatio: true, infantry: round, lancer: 10000 - round * 3, joinerCap: 1 + round * 33000, mainCap: round % 3 ? 1e7 : null })
+      };
+      const code = makeCode(mine);
+      assert.match(code, /^BT1-[A-Za-z0-9]+$/);
+      assert.deepStrictEqual(readCode(code), mine);
+      assert.deepStrictEqual(readCode(`${mine.name}\n${code}\nOpen https://example.com/`), mine);
+      assert.deepStrictEqual(readCode(`> ${code.slice(0, 50)}\n${code.slice(50, 90)} ${code.slice(90)}`), mine);
+    }
+  },
+  'a basic mode code leaves the power levels out'() {
+    const numbers = all();
+    const read = readCode(makeCode({ name: 'a', numbers, setup: setup({ mode: 'basic' }) }));
+    assert.ok(Object.values(read.numbers).every(n => n.power === null && n.star === 5));
+  },
+  'damaged, newer and hostile codes are refused or made harmless'() {
+    const mine = { name: 'XPRO', numbers: all(), setup: setup() };
+    const code = makeCode(mine);
+    ['', 'hello', 'BT1', 'https://example.com'].forEach(text => assert.deepStrictEqual(readCode(text), { error: 'none' }, text));
+    for (let i = 4; i < code.length; i += 1) {
+      assert.deepStrictEqual(readCode(code.slice(0, i) + (code[i] === 'a' ? 'b' : 'a') + code.slice(i + 1)).error, 'damaged');
+      if (i > 4) assert.deepStrictEqual(readCode(code.slice(0, i)).error, 'damaged');
+    }
+    assert.strictEqual(readCode(code.toLowerCase()).error, 'damaged');
+    assert.strictEqual(readCode(code.replace('BT1', 'BT2')).error, 'newer');
+    assert.strictEqual(readCode(`BT1-${'z'.repeat(100000)}`).error, 'damaged');
+    assert.strictEqual(readCode(makeCode({ ...mine, name: `  a\u202eb\u200b\n\u0000c${'x'.repeat(50)}` })).name, `ab c${'x'.repeat(26)}`);
+    [{ infantry: 9000, lancer: 9000 }, { minStar: 0 }, { minStar: 7 }, { joinerCap: 2e7 }, { joinerCap: 0 }, { mainCap: 0 }].forEach(change => {
+      assert.strictEqual(readCode(makeCode({ ...mine, setup: setup(change) })).error, 'damaged', JSON.stringify(change));
+    });
+    assert.strictEqual(readCode(makeCode({ ...mine, numbers: all({ Mia: { star: 7, power: 1 } }) })).error, 'damaged');
   }
 };
 
