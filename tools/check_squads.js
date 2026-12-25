@@ -7,8 +7,8 @@ const path = require('path');
 
 const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
 const code = html.slice(html.indexOf('/* SQUAD LOGIC START'), html.indexOf('/* SQUAD LOGIC END'));
-const { ROSTER, REFERENCE, DEFAULT_SETUP, buildSquads, troopCounts, parsePower, parseDecimal, parseList, matchName } =
-  new Function(`${code}; return { ROSTER, REFERENCE, DEFAULT_SETUP, buildSquads, troopCounts, parsePower, parseDecimal, parseList, matchName };`)();
+const { ROSTER, RATIOS, REFERENCE, DEFAULT_SETUP, buildSquads, troopCounts, parsePower, parseDecimal, parseList, matchName } =
+  new Function(`${code}; return { ROSTER, RATIOS, REFERENCE, DEFAULT_SETUP, buildSquads, troopCounts, parsePower, parseDecimal, parseList, matchName };`)();
 
 const setup = change => ({ ...DEFAULT_SETUP, mode: 'advanced', ...change });
 const all = change => {
@@ -72,6 +72,8 @@ const tests = {
   },
   'troop counts always add up to the march size'() {
     assert.deepStrictEqual(troopCounts(140000, setup()), { Infantry: 1400, Lancer: 1400, Marksman: 137200 });
+    assert.deepStrictEqual(troopCounts(140000, setup(RATIOS.great)), { Infantry: 7000, Lancer: 7000, Marksman: 126000 });
+    assert.deepStrictEqual(troopCounts(140000, setup(RATIOS.good)), { Infantry: 14000, Lancer: 14000, Marksman: 112000 });
     assert.deepStrictEqual(troopCounts(101, setup()), { Infantry: 2, Lancer: 2, Marksman: 97 });
     assert.deepStrictEqual(troopCounts(3, setup({ infantry: 5000, lancer: 5000 })), { Infantry: 2, Lancer: 1, Marksman: 0 });
   },

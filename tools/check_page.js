@@ -31,7 +31,7 @@ async function checkWidth(browser, base, width) {
         const hit = document.body.innerText.match(/undefined|\[object|NaN|\{[a-z]\}/);
         if (hit) out.push(`shows "${hit[0]}"`);
         if (document.documentElement.scrollWidth > window.innerWidth) out.push('page is wider than the screen');
-        document.querySelectorAll('button, .type, .pill-badge, .slot-tag, .trio b, .hero-id, .card-title, .leader-btn b, .pick b, .pick small, .review-row input, .power-box input, dd').forEach(el => {
+        document.querySelectorAll('button, .type, .pill-badge, .slot-tag, .trio b, .hero-id, .card-title, .leader-btn b, .ratio-btn b, .ratio-btn small, .pick b, .pick small, .review-row input, .power-box input, dd').forEach(el => {
           if (el.offsetParent && el.scrollWidth > el.clientWidth + 1 && getComputedStyle(el).display !== 'inline') out.push(`text cut off: ${(el.value || el.textContent).trim().slice(0, 40)}`);
         });
         [...document.querySelectorAll('.hero-row, .review-edit')].filter(el => el.offsetParent).forEach(row => {
@@ -89,6 +89,23 @@ async function checkWidth(browser, base, width) {
     if (await page.locator('.squad.empty .troops dd').count() !== 6) problems.push(`${where}: a squad without heroes has no troop numbers`);
     await look('squads');
     await tab('setup');
+    /* Ready-made ratios fill the boxes, and typing moves to Build-Your-Own */
+    const ratio = () => page.evaluate(() => {
+      const { infantry, lancer } = JSON.parse(localStorage.getItem('wos_bear_trap_squads_v1')).setup;
+      return `${document.querySelector('.ratio-btn.active').dataset.ratio} ${infantry} ${lancer}`;
+    });
+    const expectRatio = async want => { const got = await ratio(); if (got !== want) problems.push(`${where}: ratio is ${got}, not ${want}`); };
+    await expectRatio('best 100 100');
+    await page.click('[data-ratio="great"]');
+    await expectRatio('great 500 500');
+    await page.click('[data-ratio="good"]');
+    await expectRatio('good 1000 1000');
+    await look('ratios');
+    await page.click('[data-ratio="own"]');
+    await expectRatio('own 1000 1000');
+    await page.fill('#pct-inf', '3');
+    await page.fill('#pct-lan', '7');
+    await expectRatio('own 300 700');
     await page.fill('#pct-inf', '60');
     await page.fill('#pct-lan', '60');
     if (!await page.isVisible('#setup-error')) problems.push(`${where}: no error above 100%`);

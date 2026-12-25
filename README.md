@@ -9,7 +9,7 @@ A single page for Whiteout Survival players in State 2931 (AVG Alliance). Enter 
 1. Leaders are fixed by squad. A joiner leader needs the minimum stars (4 unless changed). If not, the hero joins the support heroes. A squad without a leader sends troops only.
 2. Each squad has one Infantry, one Lancer and one Marksman hero.
 3. The open places go to the strongest free hero of each type, main rally first, then joiners in order. Equal powers follow the roster order.
-4. Infantry and Lancer troops round up, and Marksman fills the rest of the march.
+4. Infantry and Lancer troops round up, and Marksman fills the rest of the march. Setup offers ready-made ratios (`RATIOS`) or a custom one.
 
 Basic mode asks for stars only and ranks heroes by stars, then newer generation. That is an estimate. Advanced mode ranks by power.
 
