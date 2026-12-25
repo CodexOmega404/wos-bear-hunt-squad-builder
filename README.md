@@ -11,8 +11,19 @@ A single page for Whiteout Survival players in State 2931 (AVG Alliance). Enter 
 3. The open places go to the strongest free hero of each type, main rally first, then joiners in order. Equal powers follow the roster order.
 4. Infantry and Lancer troops round up, and Marksman fills the rest of the march.
 
-To add a hero, add a line to `ROSTER` and a portrait to `PORTRAITS` in `index.html`.
+Basic mode asks for stars only and ranks heroes by stars, then newer generation. That is an estimate. Advanced mode ranks by power.
+
+## Pasted lists
+
+`parseList` reads one hero per line in almost any layout. `matchName` corrects small spelling mistakes and also knows some names in other languages (`ALIASES`). If two heroes are equally close it picks neither. The person checks every line before anything is saved.
+
+## Languages
+
+The 12 languages of the event guide are in `STRINGS`. Hero names stay in English. The translations have not been reviewed by native speakers.
+
+To add a hero, add a line to `ROSTER` and a portrait to `PORTRAITS` in `index.html`. The portraits are game artwork that belongs to Century Games or its licensors.
 
 ## Check
 
-`node tools/check_squads.js` tests the squad logic with made-up numbers.
+- `node tools/check_squads.js` tests the squad logic and the list reading with made-up numbers.
+- `node tools/check_page.js` opens the page in all 12 languages on three screen widths. It needs Playwright.

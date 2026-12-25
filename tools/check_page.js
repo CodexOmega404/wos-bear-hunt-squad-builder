@@ -1,0 +1,134 @@
+#!/usr/bin/env node
+/* Open the page in a real browser in all 12 languages, on three screen widths, with made-up numbers.
+   Usage: node tools/check_page.js [folder for screenshots]     Needs Playwright. Exit code 0 = passed. */
+const fs = require('fs');
+const http = require('http');
+const path = require('path');
+const { chromium } = require('playwright');
+
+const pageFile = path.join(__dirname, '..', 'index.html');
+const shots = process.argv[2];
+const LANGS = ['en', 'ko', 'zh', 'ja', 'es', 'pt', 'tr', 'ar', 'id', 'de', 'fr', 'it'];
+const problems = [];
+const server = http.createServer((req, res) => {
+  res.setHeader('Content-Type', 'text/html; charset=utf-8');
+  res.end(fs.readFileSync(pageFile));
+});
+
+async function checkWidth(browser, base, width) {
+  const context = await browser.newContext({ viewport: { width, height: 800 }, hasTouch: width < 700, isMobile: width < 700 });
+  context.setDefaultTimeout(5000);
+  const page = await context.newPage();
+  page.on('pageerror', error => problems.push(`${width}px: ${error.message}`));
+  await page.goto(base);
+  await page.evaluate(() => document.fonts.ready);
+  let expected = null;
+  for (const lang of LANGS) {
+    const where = `${lang} ${width}px`;
+    const look = async view => {
+      const bad = await page.evaluate(() => {
+        const out = [];
+        const hit = document.body.innerText.match(/undefined|\[object|NaN|\{[a-z]\}/);
+        if (hit) out.push(`shows "${hit[0]}"`);
+        if (document.documentElement.scrollWidth > window.innerWidth) out.push('page is wider than the screen');
+        document.querySelectorAll('button, .type, .pill-badge, .slot-tag, .trio b, .hero-id, .card-title, .leader-btn b, .pick b, .pick small, .review-row input, .power-box input, dd').forEach(el => {
+          if (el.offsetParent && el.scrollWidth > el.clientWidth + 1 && getComputedStyle(el).display !== 'inline') out.push(`text cut off: ${(el.value || el.textContent).trim().slice(0, 40)}`);
+        });
+        [...document.querySelectorAll('.hero-row, .review-edit')].filter(el => el.offsetParent).forEach(row => {
+          const parts = [...row.children].filter(el => el.offsetParent).map(el => el.getBoundingClientRect());
+          parts.forEach((a, i) => parts.slice(i + 1).forEach(b => {
+            if (a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1) out.push('hero row parts overlap');
+          }));
+        });
+        return [...new Set(out)];
+      });
+      bad.forEach(b => problems.push(`${where} ${view}: ${b}`));
+      if (shots) await page.screenshot({ path: path.join(shots, `${lang}-${width}-${view}.png`), fullPage: true });
+    };
+    const tab = name => page.click(`${width < 720 ? '.mobile-tabs' : '.desktop-tabs'} [data-tab="${name}"]`);
+
+    await page.click('#open-lang');
+    await page.click(`[data-lang="${lang}"]`);
+    if (await page.evaluate(() => document.documentElement.lang) !== lang) problems.push(`${where}: language did not change`);
+    await tab('heroes');
+    await page.click('#open-clear');
+    await page.click('#modal-ok');
+    await tab('squads');
+    if (!await page.isVisible('#squads-empty')) problems.push(`${where}: no empty message`);
+    await look('empty');
+
+    /* Basic: every hero at 4 stars except Jessie, who then cannot lead */
+    await tab('heroes');
+    await page.click('[data-mode="basic"]');
+    await page.evaluate(() => document.querySelectorAll('.hero-row .star-pick').forEach((el, i, list) => el.children[i === list.length - 1 ? 2 : 3].click()));
+    await look('basic');
+    await tab('squads');
+    if (!await page.isVisible('#estimate-note')) problems.push(`${where}: no estimate note`);
+    await look('basic-squads');
+
+    /* Advanced: type a power, let the page format it for this language, then check that it reads its own format */
+    await tab('heroes');
+    await page.click('[data-mode="advanced"]');
+    await page.evaluate(() => document.querySelectorAll('.power-box input').forEach((el, i) => {
+      el.value = String(1234567 - i * 1000);
+      ['input', 'blur', 'input'].forEach(type => el.dispatchEvent(new Event(type)));
+    }));
+    if (await page.getAttribute('#power-0', 'aria-invalid') === 'true') problems.push(`${where}: own number format not understood`);
+    await look('advanced');
+    await tab('squads');
+    if (await page.isVisible('#estimate-note')) problems.push(`${where}: estimate note in advanced mode`);
+    const names = await page.$$eval('.trio b', list => list.map(b => b.textContent).join());
+    if (expected === null) expected = names;
+    if (names !== expected) problems.push(`${where}: squads differ from the first language`);
+    await look('squads');
+    await tab('setup');
+    await page.fill('#pct-inf', '60');
+    await page.fill('#pct-lan', '60');
+    if (!await page.isVisible('#setup-error')) problems.push(`${where}: no error above 100%`);
+    await look('setup');
+    await page.click('#reset-setup');
+    await tab('heroes');
+
+    /* A messy list: one good line, one misspelled, one repeated, one unknown, one with too many stars, one without numbers */
+    await page.click('#open-import');
+    await page.click('#modal-ok');
+    if (!await page.isVisible('#import-error')) problems.push(`${where}: no message for an empty list`);
+    await look('import');
+    await page.fill('#import-text', 'My list\nMia 5 2222222\nHendric 4 3333333\nMia 3\nXavier 5 4444444\nGatot 9 5555555');
+    await page.click('#modal-ok');
+    const badges = await page.$$eval('.review-row', rows => rows.map(r => r.className.split(' ')[1]).join());
+    if (badges !== 'red,amber,red,red,red') problems.push(`${where}: list check shows ${badges}`);
+    await look('review');
+    await page.click('#modal-ok');
+    if (!await page.isVisible('#review-error')) problems.push(`${where}: saved a list with open questions`);
+    await page.selectOption('[data-row="2"] select', 'skip');
+    await page.selectOption('[data-row="3"] select', 'Sonya');
+    await page.click('[data-row="4"] [data-star="2"]');
+    await page.click('#modal-ok');
+    if (await page.isVisible('#modal')) problems.push(`${where}: a corrected list was not saved`);
+    const saved = await page.evaluate(() => { const n = JSON.parse(localStorage.getItem('wos_bear_trap_squads_v1')).numbers; return ['Mia', 'Hendrik', 'Sonya', 'Gatot', 'Edith'].map(h => `${n[h].star}:${n[h].power}`).join(' '); });
+    if (saved !== '5:2222222 4:3333333 5:4444444 2:5555555 4:1229567') problems.push(`${where}: saved ${saved}`);
+
+    /* Leaders: picking one who already leads swaps the two squads */
+    await tab('setup');
+    await page.click('#leader-0');
+    await look('leaders');
+    await page.click('[data-hero="Jessie"]');
+    const lead = await page.$$eval('.leader-btn b', list => list.slice(0, 2).map(b => b.textContent).join());
+    if (lead !== 'Jessie,Mia') problems.push(`${where}: leaders are ${lead}`);
+    await page.click('#reset-setup');
+  }
+  await context.close();
+}
+
+(async () => {
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  const base = `http://127.0.0.1:${server.address().port}/`;
+  const browser = await chromium.launch();
+  await Promise.all([320, 390, 1200].map(width => checkWidth(browser, base, width)));
+  await browser.close();
+  server.close();
+  problems.slice(0, 40).forEach(p => console.log('PROBLEM:', p));
+  console.log(`${LANGS.length} languages on 3 screen widths: ${problems.length} problems`);
+  process.exit(problems.length ? 1 : 0);
+})().catch(error => { console.error(error); process.exit(1); });

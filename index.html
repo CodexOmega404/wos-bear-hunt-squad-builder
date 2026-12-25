@@ -232,6 +232,38 @@
     margin: 0 0 12px;
   }
 
+  /* Mode Switcher */
+  .mode-tray {
+    background: var(--surface-recessed);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 5px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5px;
+    margin-bottom: 12px;
+  }
+
+  .mode-btn {
+    padding: 9px 10px;
+    border-radius: var(--radius-sm);
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--ink-muted);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    min-height: 40px;
+    transition: all 0.14s ease;
+  }
+
+  .mode-btn.active {
+    background: var(--ink);
+    color: #FBF8F1;
+    box-shadow: var(--shadow-sm);
+  }
+
   /* Detail Modal */
   .modal-backdrop {
     position: fixed;
@@ -346,6 +378,60 @@
   }
   .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
+  /* Language Switcher & First-Visit Modal */
+  .masthead-right { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .lang-btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 5px 12px; border-radius: 999px; border: 1px solid var(--border-strong);
+    background: var(--surface); color: var(--ink); font-family: inherit;
+    font-size: 12px; font-weight: 700; cursor: pointer; min-height: 32px;
+    transition: all 0.15s ease;
+  }
+  .lang-btn:hover { background: var(--surface-alt); border-color: var(--ink); }
+  .lang-grid {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px;
+    margin-top: 8px;
+  }
+  .lang-option-card {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 9px 10px; border-radius: var(--radius-md);
+    border: 1.5px solid var(--border); background: var(--bg);
+    color: var(--ink); font-family: inherit; text-align: left;
+    cursor: pointer; min-height: 50px; min-width: 0; transition: all 0.15s ease;
+  }
+  .lang-option-card.is-recommended {
+    grid-column: 1 / -1;
+    padding: 11px 13px;
+  }
+  .lang-option-card:hover { border-color: var(--ink); background: var(--surface); }
+  .lang-option-card.active {
+    border-color: var(--ink); background: var(--ink); color: #FBF8F1;
+  }
+  .lang-option-left { display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1; }
+  .lang-option-left > div { min-width: 0; flex: 1; }
+  .lang-flag {
+    width: 22px;
+    height: 15px;
+    border-radius: 3px;
+    overflow: hidden;
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 0 0 1px rgba(31, 29, 26, 0.16);
+  }
+  .lang-flag svg { width: 100%; height: 100%; display: block; }
+  .lang-option-card.active .lang-flag { box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.32); }
+  .lang-native { font-size: 13.5px; font-weight: 700; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .lang-sub { font-size: 11px; opacity: 0.72; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .lang-rec-tag {
+    font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 999px;
+    background: var(--accent-green-soft); color: var(--accent-green);
+    border: 1px solid #BBF7D0; white-space: nowrap; flex-shrink: 0;
+  }
+  .lang-option-card.active .lang-rec-tag {
+    background: rgba(255,255,255,0.18); color: #FBF8F1; border-color: rgba(255,255,255,0.35);
+  }
   .hidden { display: none !important; }
 
   /* Squad builder */
@@ -389,25 +475,32 @@
   .squad.empty p { margin: 6px 0 0; font-size: 13px; color: var(--ink-muted); }
 
   .bench { display: flex; flex-wrap: wrap; gap: 8px; }
-  .bench span { display: inline-flex; align-items: center; gap: 7px; padding: 4px 11px 4px 4px; border: 1px solid var(--border); border-radius: 999px; background: var(--bg); font-size: 12.5px; font-weight: 600; }
+  .bench span { display: inline-flex; align-items: center; gap: 7px; padding-block: 4px; padding-inline: 4px 11px; border: 1px solid var(--border); border-radius: 999px; background: var(--bg); font-size: 12.5px; font-weight: 600; }
   .bench .portrait { width: 28px; height: 28px; border-radius: 50%; margin: 0; }
 
   .tool-row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 16px; }
   .hero-list { display: grid; grid-template-columns: minmax(0, 1fr); column-gap: 24px; border-top: 1px solid var(--border); }
   @media (min-width: 860px) { .hero-list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-  .hero-row { display: grid; grid-template-columns: 48px minmax(0, 1fr) 50px 112px; align-items: end; gap: 0 9px; padding: 9px 0; border-bottom: 1px solid var(--border); }
+  .hero-row { display: grid; grid-template-columns: 48px minmax(0, 1fr) 150px 112px; align-items: end; gap: 0 9px; padding: 9px 0; border-bottom: 1px solid var(--border); }
+  .hero-list.basic .hero-row { grid-template-columns: 48px minmax(0, 1fr) 150px; align-items: center; }
+  .hero-list.basic .power-box, .hero-list.basic .row-error { display: none; }
+  .star-pick { display: grid; grid-template-columns: repeat(5, 30px); direction: ltr; }
+  .star-pick button { height: 40px; padding: 0; border: 0; background: none; color: var(--border-strong); font-size: 24px; line-height: 1; cursor: pointer; }
+  .star-pick button.on { color: #D97706; }
+  .mode-btn small { display: block; font-size: 11.5px; font-weight: 600; opacity: 0.8; }
+  .link-btn { padding: 0; border: 0; background: none; color: inherit; font: inherit; font-weight: 700; text-decoration: underline; cursor: pointer; }
   .hero-row .portrait { width: 48px; height: 48px; border-radius: var(--radius-sm); }
   .hero-row.blank .portrait { filter: grayscale(1); opacity: 0.6; }
   .hero-id { align-self: center; min-width: 0; font-size: 12px; color: var(--ink-muted); }
   .hero-id b { display: block; font-size: 14px; color: var(--ink); }
   .hero-id .gen { margin-inline-start: 5px; white-space: nowrap; }
-  @media (max-width: 480px) { .hero-id .type { display: block; } .hero-id .gen { margin: 0; } .hero-id .where { display: inline !important; margin-inline-start: 6px; } }
+  @media (max-width: 480px) { .hero-id .type { display: block; } .hero-id .gen { margin: 0 5px 0 0; } .hero-id .where { display: inline-block !important; margin-inline-end: 4px; } }
   .hero-id .where { display: block; font-weight: 700; }
   .hero-id .where.in { color: var(--accent-green); }
   .hero-row label { display: block; font-size: 11px; font-weight: 700; color: var(--ink-muted); }
   .hero-row input, .modal-card textarea { width: 100%; margin-top: 2px; padding: 8px; border-radius: 6px; border: 1px solid var(--border-strong); background: var(--bg); color: var(--ink); font-family: inherit; font-size: 16px; font-weight: 600; }
-  .hero-row input { text-align: right; font-variant-numeric: tabular-nums; }
-  .hero-row .row-error { grid-column: 1 / -1; margin: 6px 0 0; text-align: right; }
+  .hero-row input { text-align: end; font-variant-numeric: tabular-nums; }
+  .hero-row .row-error { grid-column: 1 / -1; margin: 6px 0 0; text-align: end; }
   input[aria-invalid="true"] { border-color: var(--accent-red) !important; background: var(--accent-red-soft) !important; }
   .field-box input, .field-box select, .readout { font-size: 16px; min-height: 42px; }
   .readout { display: block; padding: 9px 0; font-weight: 700; }
@@ -419,12 +512,61 @@
   .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px solid var(--accent-blue); outline-offset: 2px; }
   @media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
+  @media (max-width: 480px) {
+    .hero-list:not(.basic) .hero-row { grid-template-columns: 48px minmax(93px, 1fr) minmax(0, 112px); }
+    .hero-list:not(.basic) .hero-id { grid-column: 2 / -1; }
+    .hero-list:not(.basic) .star-pick { grid-column: 1 / 3; }
+    .hero-list:not(.basic) .hero-id .type, .hero-list:not(.basic) .hero-id .gen { display: inline; }
+    .hero-list:not(.basic) .hero-id .gen { margin-inline-start: 5px; }
+  }
   @media (max-width: 374px) {
     .squad.main .portrait { width: 72px; height: 72px; }
-    .hero-row { grid-template-columns: 48px minmax(0, 1fr) minmax(0, 2fr); }
-    .hero-id { grid-column: 2 / -1; }
-    .hero-row label { margin-top: 6px; }
-    .hero-row label:first-of-type { grid-column: 2; }
+    .hero-list.basic .hero-row { grid-template-columns: 48px minmax(0, 1fr); }
+    .hero-list.basic .star-pick { grid-column: 2; }
+  }
+  .masthead-top > div:first-child { flex: 1 1 260px; min-width: 0; }
+  .lang-option-left > span:last-child { min-width: 0; flex: 1; }
+  .lang-native, .lang-sub { display: block; }
+  .trio b, .type, .bench { hyphens: auto; }
+  .trio .type, .troops dt { overflow-wrap: anywhere; line-height: 1.25; }
+  [dir="rtl"] .lang-option-card { text-align: right; }
+  /* Leader picker */
+  .field-label { display: block; font-size: 12px; font-weight: 700; color: var(--ink-muted); margin-bottom: 5px; }
+  .leader-btn { display: flex; align-items: center; gap: 10px; width: 100%; padding: 6px; border: 1px solid var(--border-strong); border-radius: var(--radius-sm); background: var(--surface); color: var(--ink); font: inherit; text-align: start; cursor: pointer; }
+  .leader-btn .portrait { width: 56px; height: 56px; margin: 0; flex: none; border-radius: var(--radius-sm); }
+  .leader-text { flex: 1; min-width: 0; }
+  .leader-text b { display: block; font-size: 15px; overflow-wrap: anywhere; }
+  .change { font-size: 12px; font-weight: 700; text-decoration: underline; color: var(--ink-muted); padding-inline-end: 4px; }
+  .wide-card { max-width: 620px; }
+  #leader-body h3 { display: block; margin: 14px 0 8px; font-size: 14px; }
+  .pick-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(82px, 1fr)); gap: 8px; }
+  .pick { min-width: 0; padding: 7px 4px; border: 1.5px solid var(--border); border-radius: var(--radius-md); background: var(--bg); color: var(--ink); font: inherit; cursor: pointer; }
+  .pick .portrait { width: 60px; height: 60px; }
+  .pick b { display: block; margin-top: 5px; font-size: 12.5px; overflow-wrap: anywhere; }
+  .pick small { display: block; min-height: 16px; font-size: 11.5px; line-height: 1.35; opacity: 0.8; }
+  .pick.active { border-color: var(--ink); background: var(--ink); color: #FBF8F1; }
+  .none-row { margin-top: 14px; }
+
+  /* Checking a pasted list */
+  .review-row { padding: 10px; margin-bottom: 8px; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--bg); }
+  .review-row.red { border: 2px solid var(--accent-red); }
+  .review-row.off .review-edit > :not(select) { opacity: 0.35; }
+  .review-line { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 8px; font-size: 12.5px; color: var(--ink-muted); }
+  .review-line q { flex: 1 1 120px; min-width: 0; overflow-wrap: anywhere; quotes: none; unicode-bidi: plaintext; }
+  .review-line .pill-badge { white-space: normal; }
+  .review-edit { display: grid; grid-template-columns: 44px minmax(0, 1fr) 150px 110px; align-items: center; gap: 8px; }
+  .review-edit .portrait { width: 44px; height: 44px; border-radius: var(--radius-sm); }
+  .review-edit select, .review-edit input { width: 100%; min-width: 0; min-height: 42px; padding: 8px; border: 1px solid var(--border-strong); border-radius: 6px; background: var(--surface); color: var(--ink); font: 600 16px 'Plus Jakarta Sans', sans-serif; }
+  .review-edit input { text-align: end; }
+  #review-skipped { font-size: 12.5px; color: var(--ink-muted); }
+  #review-skipped ul { margin: 6px 0; padding-inline-start: 18px; overflow-wrap: anywhere; }
+  @media (max-width: 620px) {
+    .review-edit { grid-template-columns: 44px 106px minmax(0, 1fr); }
+    .review-edit select { grid-column: 2 / -1; }
+    .review-edit .star-pick { grid-column: 1 / 3; }
+  }
+  @media (max-width: 380px) {
+    .review-edit .star-pick, .review-edit input { grid-column: 1 / -1; }
   }
 </style>
 </head>
@@ -434,46 +576,53 @@
     <header class="masthead">
       <div class="masthead-top">
         <div>
-          <div class="eyebrow">State 2931 • AVG Alliance</div>
-          <h1 class="title">Bear Trap Squad Builder</h1>
+          <div data-t="eyebrow" class="eyebrow"></div>
+          <h1 data-t="title" class="title"></h1>
         </div>
-        <div class="pill-badge amber" id="entered-pill"></div>
+        <div class="masthead-right">
+          <button type="button" class="lang-btn" id="open-lang">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+            <span id="lang-name"></span><span aria-hidden="true">▾</span>
+          </button>
+          <div class="pill-badge amber" id="entered-pill"></div>
+        </div>
       </div>
-      <p class="intro">Enter your heroes' power once and get your main rally and joiner squads, with troop numbers for each march.</p>
-      <nav class="desktop-tabs" aria-label="Main sections">
-        <button type="button" class="tab-btn" data-tab="squads"><span aria-hidden="true">🐻</span><span>My Squads</span></button>
-        <button type="button" class="tab-btn" data-tab="heroes"><span aria-hidden="true">💪</span><span>Hero Power</span></button>
-        <button type="button" class="tab-btn" data-tab="setup"><span aria-hidden="true">⚙️</span><span>Leaders &amp; Troops</span></button>
+      <p data-t="intro" class="intro"></p>
+      <nav class="desktop-tabs">
+        <button type="button" class="tab-btn" data-tab="squads"><span aria-hidden="true">🐻</span><span data-t="tabSquads"></span></button>
+        <button type="button" class="tab-btn" data-tab="heroes"><span aria-hidden="true">💪</span><span data-t="tabHeroes"></span></button>
+        <button type="button" class="tab-btn" data-tab="setup"><span aria-hidden="true">⚙️</span><span data-t="tabSetup"></span></button>
       </nav>
     </header>
 
-    <nav class="mobile-tabs" aria-label="Mobile sections">
-      <button type="button" class="mobile-tab-btn" data-tab="squads"><span aria-hidden="true">🐻</span><span>Squads</span></button>
-      <button type="button" class="mobile-tab-btn" data-tab="heroes"><span aria-hidden="true">💪</span><span>Hero Power</span></button>
-      <button type="button" class="mobile-tab-btn" data-tab="setup"><span aria-hidden="true">⚙️</span><span>Setup</span></button>
+    <nav class="mobile-tabs">
+      <button type="button" class="mobile-tab-btn" data-tab="squads"><span aria-hidden="true">🐻</span><span data-t="tabSquads"></span></button>
+      <button type="button" class="mobile-tab-btn" data-tab="heroes"><span aria-hidden="true">💪</span><span data-t="tabHeroes"></span></button>
+      <button type="button" class="mobile-tab-btn" data-tab="setup"><span aria-hidden="true">⚙️</span><span data-t="tabSetup"></span></button>
     </nav>
 
     <!-- SQUADS -->
     <section id="tab-squads" class="hidden">
       <div class="card hidden" id="squads-empty">
-        <h2 class="card-title">No heroes entered yet</h2>
-        <p class="card-desc">Add the power and stars of the heroes you own. Your squads appear here as soon as you do.</p>
-        <button type="button" class="btn btn-green" data-go="heroes">Enter hero power</button>
+        <h2 data-t="emptyT" class="card-title"></h2>
+        <p data-t="emptyD" class="card-desc"></p>
+        <button data-t="emptyB" type="button" class="btn btn-green" data-go="heroes"></button>
       </div>
       <div id="squads-filled">
+        <div class="notice hidden" id="estimate-note"><span data-t="estimate"></span> <button type="button" class="link-btn" id="go-advanced" data-t="advanced"></button></div>
         <div class="notice hidden" id="squad-notice" role="status"></div>
         <div id="main-squad"></div>
         <div class="section-head">
           <div>
-            <h2 class="card-title">Joiner squads</h2>
-            <p class="card-desc">Keep the leader in the first hero slot. When you join a rally, only the first hero's first Expedition skill counts.</p>
+            <h2 data-t="joinT" class="card-title"></h2>
+            <p data-t="joinD" class="card-desc"></p>
           </div>
-          <button type="button" class="btn" id="copy-squads">Copy squads as text</button>
+          <button data-t="copySq" type="button" class="btn" id="copy-squads"></button>
         </div>
         <div class="squad-grid" id="joiner-squads"></div>
         <div class="card" id="bench-card">
-          <h2 class="card-title">Not in a squad</h2>
-          <p class="card-desc" id="bench-desc"></p>
+          <h2 data-t="benchT" class="card-title"></h2>
+          <p class="card-desc" data-t="benchD"></p>
           <div class="bench" id="bench"></div>
         </div>
       </div>
@@ -482,63 +631,67 @@
     <!-- HEROES -->
     <section id="tab-heroes" class="hidden">
       <div class="card">
-        <h2 class="card-title">Hero power and stars</h2>
-        <p class="card-desc">Leave a hero blank if you don't own it. Blank heroes are never placed in a squad. You can type power as 1,234,567 or 1.23M. Numbers are saved on this device only.</p>
+        <h2 data-t="heroT" class="card-title"></h2>
+        <div class="mode-tray" role="group" id="mode-tray">
+          <button type="button" class="mode-btn" data-mode="basic"><span data-t="basic"></span><small data-t="basicN"></small></button>
+          <button type="button" class="mode-btn" data-mode="advanced"><span data-t="advanced"></span><small data-t="advancedN"></small></button>
+        </div>
+        <p class="card-desc"><span id="mode-desc"></span> <span data-t="savedN"></span></p>
         <div class="tool-row">
-          <div class="filter-bar" id="type-filters" role="group" aria-label="Show heroes">
-            <button type="button" class="chip-btn active" data-type="all">All</button>
-            <button type="button" class="chip-btn" data-type="Infantry">Infantry</button>
-            <button type="button" class="chip-btn" data-type="Lancer">Lancer</button>
-            <button type="button" class="chip-btn" data-type="Marksman">Marksman</button>
+          <div class="filter-bar" id="type-filters" role="group">
+            <button data-t="all" type="button" class="chip-btn active" data-type="all"></button>
+            <button type="button" class="chip-btn" data-type="Infantry" data-t="Infantry"></button>
+            <button type="button" class="chip-btn" data-type="Lancer" data-t="Lancer"></button>
+            <button type="button" class="chip-btn" data-type="Marksman" data-t="Marksman"></button>
           </div>
           <div class="filter-bar">
-            <button type="button" class="chip-btn" id="open-import">Paste a list</button>
-            <button type="button" class="chip-btn" id="copy-heroes">Copy my numbers</button>
-            <button type="button" class="chip-btn" id="open-clear">Clear all</button>
+            <button data-t="paste" type="button" class="chip-btn" id="open-import"></button>
+            <button data-t="copyNums" type="button" class="chip-btn" id="copy-heroes"></button>
+            <button data-t="clear" type="button" class="chip-btn" id="open-clear"></button>
           </div>
         </div>
         <div class="hero-list" id="hero-list"></div>
-        <button type="button" class="btn btn-green wide" data-go="squads">See my squads</button>
+        <button data-t="see" type="button" class="btn btn-green wide" data-go="squads"></button>
       </div>
     </section>
 
     <!-- SETUP -->
     <section id="tab-setup" class="hidden">
       <div class="card">
-        <h2 class="card-title">Squad leaders</h2>
-        <p class="card-desc">Leaders are fixed. Every other place goes to your strongest free hero of the right type, starting with the main rally.</p>
+        <h2 data-t="leadT" class="card-title"></h2>
+        <p data-t="leadD" class="card-desc"></p>
         <div class="setup-grid" id="leader-inputs"></div>
         <div class="setup-grid two">
           <div class="field-box">
-            <label for="min-star">Lowest stars for a joiner leader</label>
-            <input id="min-star" type="text" inputmode="decimal" autocomplete="off" aria-describedby="min-star-note" />
-            <p class="field-note" id="min-star-note">A leader below this is moved to the support heroes and that squad stays empty.</p>
+            <label data-t="minStar" for="min-star"></label>
+            <select id="min-star" aria-describedby="min-star-note"></select>
+            <p class="field-note" id="min-star-note" data-t="minStarN"></p>
           </div>
           <div class="field-box">
-            <label for="use-jeronimo">Use Jeronimo?</label>
-            <select id="use-jeronimo"><option value="yes">Yes, if I own this hero</option><option value="no">No, leave this hero out</option></select>
-            <p class="field-note">This changes heroes only, not troop numbers.</p>
+            <label data-t="useJ" for="use-jeronimo"></label>
+            <select id="use-jeronimo"><option value="yes" data-t="yes"></option><option value="no" data-t="no"></option></select>
+            <p data-t="jNote" class="field-note"></p>
           </div>
         </div>
       </div>
       <div class="card">
-        <h2 class="card-title">Troop numbers</h2>
-        <p class="card-desc">All squads use the same ratio. Infantry and Lancer round up, and Marksman fills the rest.</p>
+        <h2 data-t="troopT" class="card-title"></h2>
+        <p data-t="troopD" class="card-desc"></p>
         <div class="setup-grid">
-          <div class="field-box"><label for="pct-inf">Infantry %</label><input id="pct-inf" type="text" inputmode="decimal" autocomplete="off" /></div>
-          <div class="field-box"><label for="pct-lan">Lancer %</label><input id="pct-lan" type="text" inputmode="decimal" autocomplete="off" /></div>
-          <div class="field-box"><label for="pct-mar">Marksman %</label><output id="pct-mar" class="readout"></output></div>
+          <div class="field-box"><label for="pct-inf"><span data-t="Infantry"></span> %</label><input id="pct-inf" type="text" inputmode="decimal" autocomplete="off" /></div>
+          <div class="field-box"><label for="pct-lan"><span data-t="Lancer"></span> %</label><input id="pct-lan" type="text" inputmode="decimal" autocomplete="off" /></div>
+          <div class="field-box"><label for="pct-mar"><span data-t="Marksman"></span> %</label><output id="pct-mar" class="readout"></output></div>
         </div>
         <div class="setup-grid two">
-          <div class="field-box"><label for="cap-join">Troops per joiner march</label><input id="cap-join" type="text" inputmode="numeric" autocomplete="off" /></div>
-          <div class="field-box"><label for="cap-main">Troops in your main rally march (optional)</label><input id="cap-main" type="text" inputmode="numeric" autocomplete="off" placeholder="Blank shows percentages" /></div>
+          <div class="field-box"><label data-t="capJ" for="cap-join"></label><input id="cap-join" type="text" inputmode="numeric" autocomplete="off" /></div>
+          <div class="field-box"><label data-t="capM" for="cap-main"></label><input id="cap-main" type="text" inputmode="numeric" autocomplete="off" /></div>
         </div>
         <p class="error hidden" id="setup-error" role="alert"></p>
-        <button type="button" class="btn" id="reset-setup">Reset leaders and troops</button>
+        <button data-t="reset" type="button" class="btn" id="reset-setup"></button>
       </div>
     </section>
 
-    <p class="footnote">Squads are picked by hero power and your leader choices. This tool does not calculate damage. Fan-made; game art belongs to its owner.</p>
+    <p data-t="foot" class="footnote"></p>
   </div>
 </div>
 
@@ -546,18 +699,29 @@
   <div class="modal-card">
     <div class="modal-head">
       <h2 class="card-title" id="modal-title" style="margin:0;"></h2>
-      <button type="button" class="modal-close" id="modal-x" aria-label="Close">✕</button>
+      <button type="button" class="modal-close" id="modal-x">✕</button>
     </div>
     <div class="modal-body-scroll">
       <div id="import-body">
-        <p>In your Google Sheet's Heroes tab, select from the Hero column to the Power column, copy, and paste here. You can also paste numbers copied from this page.</p>
-        <textarea id="import-text" rows="8" aria-label="Hero list" placeholder="Hendrik    5    1500000"></textarea>
+        <p data-t="impD"></p>
+        <textarea id="import-text" rows="8" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Hendrik 5 1234567&#10;Mia 4 987654"></textarea>
         <p class="error hidden" id="import-error" role="alert"></p>
       </div>
-      <p id="clear-body">This removes every power and star you entered on this device. Your leaders and troop settings stay.</p>
+      <div id="review-body">
+        <p data-t="revD"></p>
+        <div id="review-rows"></div>
+        <details id="review-skipped"><summary></summary><ul></ul></details>
+        <p class="error hidden" id="review-error" role="alert"></p>
+      </div>
+      <div id="leader-body"></div>
+      <div id="lang-body">
+        <p data-t="langDesc"></p>
+        <div class="lang-grid" id="lang-grid"></div>
+      </div>
+      <p data-t="clearD" id="clear-body"></p>
     </div>
     <div class="modal-footer">
-      <button type="button" class="btn" id="modal-cancel">Cancel</button>
+      <button data-t="cancel" type="button" class="btn" id="modal-cancel"></button>
       <button type="button" class="btn" id="modal-ok"></button>
     </div>
   </div>
@@ -585,6 +749,7 @@ const ROSTER = [
 
 const DEFAULT_SETUP = {
   leaders: ['Mia', 'Jessie', 'Jasser', 'Seo-yoon', 'Reina', 'Hendrik', NO_HERO], // main rally, then joiners 1 to 6
+  mode: 'basic', // 'basic' ranks by stars and generation, 'advanced' by power
   minStar: 4,
   useJeronimo: true,
   infantry: 100, // hundredths of a percent, so troop counts stay exact
@@ -595,13 +760,18 @@ const DEFAULT_SETUP = {
 
 const typeOf = name => ROSTER.find(h => h.name === name).type;
 
-/* numbers: { heroName: { power, star } }. A hero without a power is not owned.
+/* Basic mode has no power to go by: more stars first, then the newer generation */
+const basicRank = (hero, star) => star * 100 + hero.gen;
+
+/* numbers: { heroName: { power, star } }. A hero without stars (basic) or without a power (advanced) is not owned.
    Each squad: { leader, reason, heroes: [{ name, type }] }; name is null when no hero of that type is left. */
+const isEntered = (n, mode) => Boolean(n) && (mode === 'basic' ? n.star > 0 : n.power !== null && n.power !== undefined);
+
 function buildSquads(numbers, setup) {
   const available = name => {
-    const n = numbers[name];
-    return Boolean(n) && n.power !== null && n.power !== undefined && (name !== 'Jeronimo' || setup.useJeronimo);
+    return isEntered(numbers[name], setup.mode) && (name !== 'Jeronimo' || setup.useJeronimo);
   };
+  const strength = hero => (setup.mode === 'basic' ? basicRank(hero, numbers[hero.name].star) : numbers[hero.name].power);
   const squads = setup.leaders.map((leader, slot) => {
     let reason = null;
     if (!leader) reason = 'none';
@@ -614,7 +784,7 @@ function buildSquads(numbers, setup) {
   const free = {};
   TYPES.forEach(type => {
     free[type] = ROSTER.filter(h => h.type === type && available(h.name) && !leading.has(h.name))
-      .sort((a, b) => numbers[b.name].power - numbers[a.name].power) // stable, so ties keep roster order
+      .sort((a, b) => strength(b) - strength(a)) // stable, so ties keep roster order
       .map(h => h.name);
   });
   squads.filter(s => !s.reason).forEach(squad => {
@@ -632,9 +802,13 @@ function troopCounts(capacity, setup) {
   return { Infantry: infantry, Lancer: lancer, Marksman: capacity - infantry - lancer };
 }
 
+/* Full-width and Arabic digits become plain ones */
+const plainDigits = text => String(text).normalize('NFKC')
+  .replace(/[٠-٩]/g, d => d.charCodeAt(0) - 0x660).replace(/٬/g, ',').replace(/٫/g, '.');
+
 /* Returns null for blank and NaN for anything that is not a number from 0 to max */
 function parsePower(text, max = 1e9) {
-  const s = String(text).replace(/[\s'’]/g, '');
+  const s = plainDigits(text).replace(/[\s'’]/g, '');
   if (!s) return null;
   let value = NaN;
   const short = s.match(/^(\d+(?:[.,]\d+)?)([km])$/i);
@@ -647,34 +821,139 @@ function parsePower(text, max = 1e9) {
 }
 
 function parseDecimal(text, max) {
-  const s = String(text).trim().replace(',', '.');
+  const s = plainDigits(text).trim().replace(',', '.');
   if (!s) return null;
   return /^(?:\d+\.?\d*|\.\d+)$/.test(s) && Number(s) <= max ? Number(s) : NaN;
 }
 
-/* Reads rows copied from the Google Sheet (hero, type, generation, stars, power), its CSV file,
-   or this page's own list (hero, stars, power) */
+/* Other spellings and names in the page's languages, for matching pasted lists only */
+const ALIASES = {
+  Hendrik: 'ヘンドリック 헨드릭 亨德里克 هيندريك', Sonya: 'ソニヤ 소냐 索妮娅 索妮婭 سونيا', Gatot: 'ガトット ガト 가토 加托 جاتوت',
+  Bradley: 'ブラッドリー 브레들리 브래들리 布拉德利 برادلي', Gordon: 'ゴードン 고든 哥顿 哥頓 جوردون', Edith: 'エディス 에디스 艾迪丝 艾迪絲 إديث',
+  Wayne: 'ウェイン 웨인 韦恩 韋恩 واين', Renee: 'レネ 레니 芮妮 رينيه', 'Wu Ming': '無名 无名 무명 وو_مينغ', Gwen: 'グエン 그웬 格温 格溫 جوين',
+  Norah: 'ノラ 노라 诺拉 諾拉 نوره', Hector: 'ヘクトー 헥터 赫克托 هيكتور', Lynn: 'リオン 린 琳恩 لين', Reina: 'レイナ 레이나 玲奈 رينا',
+  Ahmose: 'アクモス 아모세 阿赫摩斯 أحمس', Greg: 'グレッグ 그렉', Mia: 'ミア 미야 미아 米娅 米婭 ميا', Logan: 'ローガン 로건 罗根 羅根 لوجان',
+  Alonso: 'アロンゾ 알론소 알론조 阿隆索 ألونسو', Philly: 'フレンダー 필리 菲兰德 菲蘭德 فيلي', Flint: 'フリント', Zinman: 'ジンマン 진먼 津曼 زينمان',
+  Molly: 'ジャスミン 몰리 茉莉 مولي', Natalia: 'ナタリア 나탈리아 娜塔莉亚 娜塔莉亞 ناتاليا', Jeronimo: 'Geronimo ジェロニモ 제로니모 赫罗尼莫 赫羅尼莫 جيرونيمو',
+  'Seo-yoon': 'ソユン 서윤', Jasser: 'ジャセル 자세르', Jessie: 'ジェシー 제시 杰西 傑西 جيسي'
+};
+
+/* Compare letters only: no capitals, accents, spaces or punctuation */
+const plainName = text => plainDigits(text).toLowerCase().normalize('NFKD').replace(/[^\p{L}]/gu, '');
+const KNOWN_NAMES = ROSTER.flatMap(({ name }) => [name, ...(ALIASES[name] || '').split(' ')]
+  .map(n => ({ name, plain: plainName(n) })).filter(n => n.plain));
+
+/* Number of typing slips between two words: a wrong, missing, extra or swapped letter counts as one */
+function slips(a, b) {
+  const d = Array.from({ length: a.length + 1 }, (_, i) => [i, ...Array(b.length).fill(0)]);
+  for (let j = 1; j <= b.length; j += 1) d[0][j] = j;
+  for (let i = 1; i <= a.length; i += 1) {
+    for (let j = 1; j <= b.length; j += 1) {
+      d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1);
+    }
+  }
+  return d[a.length][b.length];
+}
+
+/* { hero, exact }. hero is null when nothing is close, or when two heroes are equally close */
+function matchName(text) {
+  const plain = plainName(text);
+  const same = KNOWN_NAMES.find(n => n.plain === plain);
+  if (same) return { hero: same.name, exact: true };
+  const allowed = plain.length < 3 ? 0 : plain.length < 6 ? 1 : 2;
+  const best = {};
+  if (allowed) {
+    KNOWN_NAMES.filter(n => n.plain.length > 2).forEach(n => {
+      best[n.name] = Math.min(best[n.name] ?? 99, slips(plain, n.plain));
+    });
+  }
+  const close = Object.entries(best).filter(([, d]) => d <= allowed).sort((a, b) => a[1] - b[1]);
+  const clear = close.length && (close.length === 1 || close[0][1] < close[1][1]);
+  return { hero: clear ? close[0][0] : null, exact: false };
+}
+
+/* Words that describe a number, or come with the alliance sheet's columns, and are never part of a name */
+const LIST_WORDS = /^(?:infantry|lancer|marksman|marksmen|epic|mythic|stars?|power|lvl?|level|hero|ok|unassigned|main|rally|joiner)$/i;
+
+/* Reads a pasted list in almost any layout, one hero per line. Nothing is dropped silently:
+   rows = lines with a number, each { line, typed, hero, exact, star, power, unsure }
+   skipped = lines without any number, such as titles */
 function parseList(text) {
-  const found = {};
-  const bad = [];
-  text.split(/\r?\n/).forEach(line => {
-    const cells = line.includes('\t') ? line.split('\t')
-      : line.includes(',') ? (line.match(/("([^"]*)"|[^,]*)(,|$)/g) || []).map(c => c.replace(/,$/, '').replace(/^"|"$/g, ''))
-      : line.trim().split(/\s{2,}/);
-    const clean = cells.map(c => c.trim());
-    const at = clean.findIndex(c => c !== '');
-    if (at < 0) return;
-    const label = clean[at].toLowerCase() === 'geronimo' ? 'jeronimo' : clean[at].toLowerCase();
-    const hero = ROSTER.find(h => h.name.toLowerCase() === label);
-    if (!hero) return;
-    const rest = clean.slice(at + 1);
-    const values = TYPES.includes(rest[0]) ? rest.slice(2, 4) : rest.slice(0, 2);
-    const star = parseDecimal(values[0] || '', 5);
-    const power = parsePower(values[1] || '');
-    if (Number.isNaN(star) || Number.isNaN(power)) bad.push(hero.name);
-    else found[hero.name] = { star, power };
+  const rows = [];
+  const skipped = [];
+  let columns = null;
+  text.split(/\r\n|\r|\n/).forEach(raw => {
+    const line = raw.trim();
+    if (!line) return;
+    const clean = plainDigits(raw);
+    const mark = clean.includes('\t') ? '\t' : clean.includes(';') ? ';' : clean.includes('|') ? '|' : /"[^"]*"|^[^,\d]*,|,,/.test(clean) ? ',' : null;
+    const cells = mark === ',' ? [...`,${clean}`.matchAll(/,(?:"([^"]*)"|([^,]*))/g)].map(m => (m[1] ?? m[2]).trim())
+      : mark ? clean.split(mark).map(c => c.trim()) : null;
+
+    if (!/[\d★⭐]/.test(clean)) {
+      const at = word => (cells || []).findIndex(c => word.test(c));
+      const found = { star: at(/^star/i), power: at(/^power(?! rank)/i) };
+      if (found.star >= 0 || found.power >= 0) columns = found;
+      skipped.push(line);
+      return;
+    }
+
+    let star = null;
+    let power = null;
+    let unsure = false;
+    let typed = '';
+    const setStar = n => { if (n > 5) unsure = true; else star = Math.floor(n) || null; }; // 4.4 stars counts as 4
+    const setPower = n => { if (Number.isNaN(n)) unsure = true; else power = n; };
+    const nameCell = cells ? cells.findIndex(c => plainName(c)) : -1;
+    const type = cells ? cells.findIndex(c => TYPES.some(t => t.toLowerCase() === c.toLowerCase())) : -1;
+    const layout = !cells ? null : columns || (type >= 0 && type === nameCell + 1 && cells.length > type + 2 ? { star: type + 2, power: type + 3 } : null);
+
+    if (layout) {
+      typed = cells[nameCell] || '';
+      const readStar = parseDecimal(cells[layout.star] || '', 999);
+      if (Number.isNaN(readStar)) unsure = true; else if (readStar !== null) setStar(readStar);
+      const readPower = parsePower(cells[layout.power] || '');
+      if (readPower !== null) setPower(readPower);
+    } else {
+      let rest = clean.replace(/\b(?:gen(?:eration)?|lvl?|level)\.?\s*:?\s*\d+\b/gi, ' ');
+      const drawn = (rest.match(/[★⭐]/g) || []).length;
+      const beside = rest.match(/[★⭐]\s*(\d(?:[.,]\d)?)(?![\d.,])|(?<![\d.,])(\d+(?:[.,]\d)?)\s*(?:[★⭐]|stars?\b)/i);
+      if (beside) {
+        setStar(Number((beside[1] || beside[2]).replace(',', '.')));
+        rest = rest.replace(beside[0], ' ');
+      } else if (drawn) setStar(drawn);
+      const taken = beside || drawn;
+      rest = rest.replace(/[★⭐☆]/g, ' ');
+      const pattern = /-?\d{1,3}(?:([.,'’\u00a0\u202f])\d{3})(?:\2\d{3})*(?![\d])|-?\d+(?:[.,]\d+)?/g;
+      const numbers = [];
+      const letters = rest.replace(new RegExp(`(${pattern.source})\\s?([km](?![\\p{L}]))?`, 'giu'), (all, n, sep, short) => {
+        numbers.push({ value: parsePower(n + (short || '')), small: short ? NaN : parseDecimal(n, 999) });
+        return ' ';
+      });
+      typed = letters.split(/[^\p{L}\p{M}'’-]+/u).filter(w => plainName(w) && !LIST_WORDS.test(w)).join(' ');
+      if (mark === ',' && numbers.length && /,\d{1,3},\d{3}(?!\d)/.test(clean) && !clean.includes('"')) unsure = true; // "5,123,456" could be one number or two
+      if (taken && numbers.length === 1) setPower(numbers[0].value);
+      else if (!taken && numbers.length === 1) {
+        if (numbers[0].small < 100) setStar(numbers[0].small); else setPower(numbers[0].value);
+      } else if (!taken && numbers.length === 2) {
+        const [a, b] = numbers[1].small < 100 && !(numbers[0].small < 100) ? [numbers[1], numbers[0]] : numbers;
+        if (a.small < 100) setStar(a.small); else unsure = true;
+        setPower(b.value);
+      } else if (numbers.length) unsure = true;
+      if (power !== null && power > 0 && power < 1000) unsure = true; // no hero is this weak, so the numbers were probably mixed up
+    }
+
+    let match = matchName(typed);
+    if (!match.hero && /\s/.test(typed)) {
+      const words = typed.split(/\s+/);
+      const parts = words.flatMap((w, i) => [w, words.slice(i, i + 2).join(' ')]).map(matchName).filter(m => m.hero);
+      if (new Set(parts.map(m => m.hero)).size === 1) match = { hero: parts[0].hero, exact: false };
+    }
+    if (star === null && power === null) unsure = true;
+    rows.push({ line, typed, ...match, star, power, unsure });
   });
-  return { found, bad };
+  return { rows, skipped };
 }
 /* SQUAD LOGIC END */
 
@@ -710,17 +989,383 @@ const PORTRAITS = {
   'Jeronimo': 'UklGRt4JAABXRUJQVlA4INIJAACwKwCdASpwAHAAPnkylEYkoyIhLlRtmJAPCWgAwNocV95q/p/sY9223PhHy+KGbaHpG29/mT83H0w7yJ6AHS2WgRw3xg/G/qG/1CWd+cHc3TAJvDagean5XfrP2Df1y311Xbou8RBwCjpP55j/+aHZ2DY4N3UR0Cnch8C+tKklGLyWR2+6SADBVmtMaQhLq+koNMn3jwtyJkqyytRoE4jb1twW6s5Wo42hoFEutcEnOhiEuRxp3SfqAU7L+6RsihS5WK/yIOkIDG3XWUotmHu92oiwCJDN4/03u+BQY03Y4xLEABK8CuTtN3MFGLDzLlC8NC+8Jcgb2dKy9Yt5xcfisif93UdIIYFU4ie+g0iKLqemnOTROJymoXEhtu6E/Zaz/XMI2Doppb6LqsWp09N3k5MC3pEYOC35kTktf22sb61DLwSPILLoKCSfeHN+wI+2ybuKqwWVzRBh00hhlpdObDR0HDAAAP7wfN0Q3/Prv6N+ubnf/pG/+BY/xG+unWhE9pA5wtAj2hmT3/MFrpDn7/oE3qMcyQoL0ALvSFN/5WIHEbDmXVAAhv8YFKW6TErDEWIqYKy1dS6nvKsN8EVUV6kLrTmYZg3w6uTjFtwEQbXKqM6LBHleCsEu2dO/I4YeJeeXdC6ebZzN5Xve+6QM6dxABov4i0pQth4V/PfuqqpQh9X5u1QaeCGhGvTlwv9XgdoRiIxq5YQlX9nqsS7npsajhGLJie6s4iHBkazN3tuD0tgLJNWG73zz/VefQUQk1jQWoL63PcMBgYu14KPYLQcHBQ4iO5M9FGrbNjc1V3PT+zAEbgvnXGCkVYJh69JY4iAbQIWDkcmubYpvsBPNG7a/4t8khzRYzvEXmuVrMCKbtkqsL5u5MPAy4U9V8yMfQyfLuYfWaGnyxGoze6haI0WyH0As+79YImdpIub1qV8C8LyazNxugtv7fMUvlu7HnqqFcY+n9VenJUYK5XI2UMl9qoMwdtedXEFNx+uXYAAL/k5QoaHPzHfpJ9paTvc3ozZ6lAK9aLA7f+WyzLdqbAvsg6cwP3Gl/duZD6Jb/ng2vgzySCymW0zDfwu+eYrr9nc0slHqgEpk1OUdR8XhcEQkWU32uTXkFdUlJk24ueZL2B8q6tf6xj25AEmhsOQ8r7dyniZkwYYoOolwqFJVFhn6X4KNkJ1pHtDx9CMBOLuMw/LY5IKQe7RfGSALIq0aVy6f9e/YO45Xg+049lhHVIhEN98NuMbs1WlUrbuf/fpDxa7Q6YPxVPBMSITHqfbpuDvDmnyPQkS2X6Z3bzfBWLGzcnp421BFBoq5shSHAx1QR8L5r3hkt1CtkG8kYKPeCzcTKL+SE5+D/u52z2/+QugI5MrbzJ49Q4mOMqPPOT/m20nr8/6RN8uh+3nn7RzG61W6x5g4Ozr8ZX1SmSQosryO7YC4eMBnPcXwL4OR8ukMmTiBb8G4NSh+E+vkFnqnlW6CGlEk+ZTt75BkzfEgFPM9v4hmp4+l04Tdzup5OpF0ZSfK2xkeIhYP4MGYznNNTBsfQT2SxZsxXbFpYrsqw3+kxuyKvWzlLZ/kwKqTP71aOvVicJa5DE5e0Vw9zu3oXoKgfeGjlBflOOsgrXxzo+fh7UNRxpF5KprlvlH+0ctNvxkdygewARFkGNdOp6emy0qilAuXxozPB68v1iX3dpwTi16LzYCjyleP6CWqHVL8zTEz32VXqixQTPoPYDvGd1/Y7jx6OFKga8hmOvDA/klieUQK+DqoYpvhq3CejlttnHhlRsFQdOYEH7vqV2o7zRa/DYY44/yBBxbSUSq/BMqW33TnQ/FysMn0w1Pm6tulseq1kgO/6ey4JWRujcc02ugJkPeuILjeavRY1V0FNw8hBMnJhz0QMSmtcvVcF4ca2/L18qlUeIi7vH+sW2kmBpktiR0hRvTNL5FfxwD4Nm44sNkUvocA1Z7eHrock2oaLf1oV0HB62yOFKXMhi5Xb9zYhg8FIXNrb2/3ivjz/IAfDPd0eceHROR5t0EMNuRYNvbUsnGgHYXiAXEiQDAZzKk5cZU6wMJ3+PiZDfeg30GD+4m/Pa958LjxKGVbKBNKJ9S//YU0j8xb09h0hpMQzoseZzwS68VIibtcL/rXZ1skiBoj8m4Sfut7DvgdHPgHaHGeq0CtNa2WZttcwuTTra+f4vSDZy0pLHgPEnqT1OAJZLd2G47kRiTgydeHgBLdnN4A9j6+qj5iwO4JqJNSONPpTs06tUDiNrSFMHAibP5pzTH5rerd23WOXUucjk1KTfexkSMHRMrtlsv8kUyh+ogPTJWZ8y1v2WcTsF0yivagkfkciAJNRjTZemRhrHLIFwUw9b9eZ2JOCBk6i4C8PA8IEOiyZnv5ePeGxN2+bSZr8OBi7H1tvn0nBi7RpZx9Y4xK1PzPsTcDCLg6aLqJmMm/NFyauYTFbn6HrAMiyOlm3mr8TvTDTvp/K9B03feRHZMjaPmdePR25fQAzmRCOlnpTslWRvd7g8Pzp3eyM/a/zPOVGyWjVa/NJ7bRlvjPRMt03DYb/bnpZFLhyqpt43iIMOUOit+jzfrdexNKXpXbQ9Hs/MG2b8VnvLIXdUMC/yXr+ceONWr6qRyIYf8grVzcEhTmqg2++dHUEmP8enbro/Qjm7/3zX2m0r3IHa0IFdj890hoZyOMd9CuwPWaryV7iRQZuPslUwYosPkKGpqBKZuKECvRwlESW0hIkuB2HepGX+/MMrksdyxPeQP5erpXqXTlthc0P0848H3A8Dj2P4j2o/i31nKoLxKDxJGf5zXWUCGn/HqlpkXYcQW1VfrM40LbqU0sEaKXC4UAVpioZJS8frFHxBzAL1QYktbeBuPsvLuoemHfkFQwKvmn/nJ6Ij66udDjxZKrp4PEUnW7uWz/xTxf+npqmJ/+iK4Vii2WPd0/2ac8h8K3eN7UB76lgkd65A0sDjxNv7ysX6rY9CcVpUh2Ru8nE9l6zM/RBXKkKU8i6FI7NtPWUhJodcxABqJLME3r6cio7BQF+Y/mHCA8n8wBPdiqceEn8h78bJBRXleklTvBCr0YsIr5Iy0yPTaVv+UYwq+kRbeavOAp5gi6arTqQlUvDuRfPZyeW5Q5vLrfc6nydIhwAO2x4/3x58kl4SMvvSpVFil2Zz+5/mGPUStbLEkWMxUEHjy+wqT+O4TxuWxoF3YTlYMI+k/EUugkcM3cL2MGuJcDyHmOiTvtaog6pFfG2ZtO7ioE0tCyRH2x7dOPs9Dz7p1/HWPm8HXvsrfzczGvvaNQJAohJfWsy7UNSGqwBJa8NdrpvOxpA7qLM7hY5V27dxmC++qhNuVOk42HWo5z+fmAAAA='
 };
 
+const FLAG_SVGS = {
+  en: '<svg viewBox="0 0 24 16" aria-hidden="true"><rect width="24" height="16" fill="#012169"/><path d="M0 0L24 16M24 0L0 16" stroke="#FFF" stroke-width="3.2"/><path d="M0 0L24 16M24 0L0 16" stroke="#C8102E" stroke-width="1.6"/><path d="M12 0V16M0 8H24" stroke="#FFF" stroke-width="5"/><path d="M12 0V16M0 8H24" stroke="#C8102E" stroke-width="3"/></svg>',
+  ko: '<svg viewBox="0 0 24 16" aria-hidden="true"><rect width="24" height="16" fill="#FFF"/><circle cx="12" cy="8" r="3.6" fill="#CD2E3A"/><path d="M8.4 8a3.6 3.6 0 0 0 7.2 0 1.8 1.8 0 0 1-3.6 0 1.8 1.8 0 0 0-3.6 0z" fill="#0047A0"/><g stroke="#111" stroke-width="0.9"><path d="M4 3.5l2-1.8M4.8 4.4l2-1.8M5.6 5.3l2-1.8"/><path d="M18 1.7l2 1.8M17.2 2.6l2 1.8M16.4 3.5l2 1.8"/><path d="M4 12.5l2 1.8M4.8 11.6l2 1.8M5.6 10.7l2 1.8"/><path d="M18 14.3l2-1.8M17.2 13.4l2-1.8M16.4 12.5l2-1.8"/></g></svg>',
+  zh: '<svg viewBox="0 0 24 16" aria-hidden="true"><rect width="24" height="16" fill="#DE2910"/><polygon points="4.5,2.2 5.2,4.3 7.4,4.3 5.6,5.6 6.3,7.7 4.5,6.4 2.7,7.7 3.4,5.6 1.6,4.3 3.8,4.3" fill="#FFDE00"/><circle cx="9.2" cy="2.6" r="0.7" fill="#FFDE00"/><circle cx="10.6" cy="4.2" r="0.7" fill="#FFDE00"/><circle cx="10.6" cy="6.4" r="0.7" fill="#FFDE00"/><circle cx="9.2" cy="8.0" r="0.7" fill="#FFDE00"/></svg>',
+  ja: '<svg viewBox="0 0 24 16" aria-hidden="true"><rect width="24" height="16" fill="#FFF"/><circle cx="12" cy="8" r="4.5" fill="#BC002D"/></svg>',
+  es: '<svg viewBox="0 0 24 16" aria-hidden="true"><rect width="24" height="16" fill="#AA151B"/><rect y="4" width="24" height="8" fill="#F1BF00"/><rect x="5" y="5.8" width="2.8" height="4.4" rx="0.6" fill="#AA151B"/><rect x="5.6" y="6.4" width="1.6" height="3.2" fill="#F1BF00"/></svg>',
+  pt: '<svg viewBox="0 0 24 16" aria-hidden="true"><rect width="24" height="16" fill="#009C3B"/><polygon points="12,1.8 21.5,8 12,14.2 2.5,8" fill="#FFDF00"/><circle cx="12" cy="8" r="3.4" fill="#002776"/><path d="M9 7.3q3 0.9 6 0.2" stroke="#FFF" stroke-width="0.9" fill="none"/></svg>',
+  tr: '<svg viewBox="0 0 24 16" aria-hidden="true"><rect width="24" height="16" fill="#E30A17"/><circle cx="10" cy="8" r="4.2" fill="#FFF"/><circle cx="11.1" cy="8" r="3.3" fill="#E30A17"/><polygon points="15.4,8 17.5,8.7 16.2,7 16.2,9 17.5,7.3" fill="#FFF"/></svg>',
+  ar: '<svg viewBox="0 0 24 16" aria-hidden="true"><rect width="24" height="16" fill="#006C35"/><path d="M5.5 6.2h13M6.8 8h10.4" stroke="#FFF" stroke-width="1.3" stroke-linecap="round"/><path d="M6.5 11.2h11M15.8 10.3l1.7 0.9-1.7 0.9" stroke="#FFF" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>',
+  id: '<svg viewBox="0 0 24 16" aria-hidden="true"><rect width="24" height="8" fill="#CE1126"/><rect y="8" width="24" height="8" fill="#FFF"/></svg>',
+  de: '<svg viewBox="0 0 24 16" aria-hidden="true"><rect width="24" height="5.33" fill="#000"/><rect y="5.33" width="24" height="5.34" fill="#DD0000"/><rect y="10.67" width="24" height="5.33" fill="#FFCE00"/></svg>',
+  fr: '<svg viewBox="0 0 24 16" aria-hidden="true"><rect width="8" height="16" fill="#002395"/><rect x="8" width="8" height="16" fill="#FFF"/><rect x="16" width="8" height="16" fill="#ED2939"/></svg>',
+  it: '<svg viewBox="0 0 24 16" aria-hidden="true"><rect width="8" height="16" fill="#009246"/><rect x="8" width="8" height="16" fill="#FFF"/><rect x="16" width="8" height="16" fill="#CE2B37"/></svg>'
+};
+
+const LANGUAGES = [
+  { code: 'en', flag: FLAG_SVGS.en, native: 'English', label: 'English' },
+  { code: 'ko', flag: FLAG_SVGS.ko, native: '한국어', label: 'Korean' },
+  { code: 'zh', flag: FLAG_SVGS.zh, native: '简体中文', label: 'Chinese' },
+  { code: 'ja', flag: FLAG_SVGS.ja, native: '日本語', label: 'Japanese' },
+  { code: 'es', flag: FLAG_SVGS.es, native: 'Español', label: 'Spanish' },
+  { code: 'pt', flag: FLAG_SVGS.pt, native: 'Português', label: 'Portuguese' },
+  { code: 'tr', flag: FLAG_SVGS.tr, native: 'Türkçe', label: 'Turkish' },
+  { code: 'ar', flag: FLAG_SVGS.ar, native: 'العربية', label: 'Arabic' },
+  { code: 'id', flag: FLAG_SVGS.id, native: 'Bahasa Indonesia', label: 'Indonesian' },
+  { code: 'de', flag: FLAG_SVGS.de, native: 'Deutsch', label: 'German' },
+  { code: 'fr', flag: FLAG_SVGS.fr, native: 'Français', label: 'French' },
+  { code: 'it', flag: FLAG_SVGS.it, native: 'Italiano', label: 'Italian' }
+];
+
+
+/* All text on the page, in the event guide's 12 languages. Hero names stay as the game's English names.
+   {h} hero, {n} number, {m} minimum stars, {s} stars entered, {a} of {b} */
+const STRINGS = {
+  en: {
+    locale: 'en-US', eyebrow: 'State 2931 • AVG Alliance', title: 'Bear Trap Squad Builder',
+    intro: 'Enter your heroes once and get your main rally and joiner squads, with troop numbers for each march.',
+    tabSquads: 'Squads', tabHeroes: 'Hero Power', tabSetup: 'Setup', entered: 'Heroes entered: {a} / {b}',
+    emptyT: 'No heroes entered yet', emptyD: 'Add the heroes you own. Your squads appear here as soon as you do.', emptyB: 'Enter heroes',
+    joinT: 'Joiner squads', joinD: "Keep the leader in the first hero slot. When you join a rally, only the first hero's first Expedition skill counts.", copySq: 'Copy squads as text',
+    benchT: 'Not in a squad', benchD: 'Heroes you entered that no squad needs right now.',
+    heroT: 'Hero power and stars',
+    all: 'All', paste: 'Paste a list', copyNums: 'Copy my numbers', clear: 'Clear all', see: 'See my squads', showing: 'Show heroes',
+    leadT: 'Squad leaders', leadD: 'Leaders are fixed. Every other place goes to your strongest free hero of the right type, starting with the main rally.',
+    minStar: 'Lowest stars for a joiner leader', minStarN: 'A leader below this joins the support heroes instead, and that squad stays empty.',
+    useJ: 'Use Jeronimo?', yes: 'Yes, if I own this hero', no: 'No, leave this hero out', jNote: 'This changes heroes only, not troop numbers.',
+    troopT: 'Troop numbers', troopD: 'All squads use the same ratio. Infantry and Lancer round up, and Marksman fills the rest.',
+    capJ: 'Troops per joiner march', capM: 'Troops in your main rally march (optional)', capMph: 'Blank shows %', reset: 'Reset leaders and troops',
+    foot: 'Squads are picked by hero strength and your leader choices. This tool does not calculate damage. Fan-made; game art belongs to its owner.',
+    impT: 'Paste a hero list', impD: 'Paste one hero per line with the name, stars and power, in any order. Small spelling mistakes are fine. You check every line before anything is saved.', impOk: 'Check the list',
+    clearT: 'Clear all hero numbers?', clearD: 'This removes every power and star you entered on this device. Your leaders and troop settings stay.', cancel: 'Cancel', close: 'Close',
+    Infantry: 'Infantry', Lancer: 'Lancer', Marksman: 'Marksman', gen: 'Gen {n}', epic: 'Epic', main: 'Main rally', joiner: 'Joiner {n}',
+    slot1: '1st slot, leader', slot2: '2nd slot', slot3: '3rd slot', share: 'Troop share', troops: '{n} troops', send: 'Troops to send', noneLeft: 'None left', noLeader: 'No leader',
+    rNone: 'No leader chosen.', rRepeat: '{h} already leads another squad.', rMissing: 'No power entered for {h}.', rOff: '{h} is switched off.', rStars: '{h} needs ★{m} to lead. You entered ★{s}.',
+    nMain: 'Your main rally has no leader. Enter the power of {h}, or choose another leader in Setup.', nMain0: 'Your main rally has no leader. Choose one in Setup.', nStars: 'Check the stars for {h}. Joiner leaders need ★{m} or more.',
+    notEntered: 'Not entered', off: 'Switched off', unused: 'Not used', stars: 'Stars', power: 'Power', notOwned: 'Not owned',
+    ePower: 'Power must be a number, 0 or more.', ePct: 'Percentages must be from 0 to 100.', eSum: 'Infantry and Lancer cannot add up to more than 100%.', eCap: 'Troops must be from 1 to {n}.', eLast: 'The last valid number is still in use.',
+    okReset: 'Leaders and troops reset', okSquads: 'Squads copied', okNums: 'Numbers copied. Paste them into a note to keep them safe.', copyFail: 'Copying is blocked in this browser',
+    impNone: 'Nothing to read yet. Each line needs a hero name with stars or power.', impDone: 'Heroes updated: {n}', cleared: 'Hero numbers cleared',
+    txtHead: 'Bear Trap squads (leader first)', txtTroops: 'Joiner troops', langTitle: 'Choose Your Language', langDesc: 'You can switch anytime from the top bar.', langPick: 'Select language', recommended: 'Recommended', langDone: 'Language switched to English', basic: 'Basic', advanced: 'Advanced', basicN: 'Stars only', advancedN: 'Stars and power', basicD: 'Tap the star level of each hero you own. Tap the same star again to clear it. Heroes without stars are never placed in a squad.', advancedD: 'Set stars and type the power of each hero you own, as {x} or {y}. Heroes without a power are never placed in a squad.', savedN: 'Numbers are saved on this device only.', estimate: 'Estimate: Basic mode ranks heroes by stars, then by newer generation. For squads based on your real strength, use Advanced mode and enter power.', rMissingB: 'No stars set for {h}.', nMainB: 'Your main rally has no leader. Set the stars of {h}, or choose another leader in Setup.', modeL: 'How to enter heroes', revT: 'Check your list', revD: 'Nothing is saved until you press the green button. Heroes not in this list keep their numbers.', tOk: 'Matched', tFix: 'Corrected from “{h}”', tPick: 'Choose the hero', tDup: 'Listed twice', tNum: 'Check the numbers', skip: 'Skip this line', skipped: 'Skipped', useN: 'Save heroes: {n}', back: 'Back', noNums: 'Lines without numbers, not used: {n}', revFix: 'Fix or skip the lines marked in red first.', revNone: 'Every line is skipped, so there is nothing to save.', change: 'Change', swapN: 'If you pick a hero who already leads another squad, the two squads swap leaders.', nav: 'Main sections'
+  },
+  ko: {
+    locale: 'ko-KR', eyebrow: 'State 2931 • AVG 연맹', title: '곰 사냥 함정 부대 편성기',
+    intro: '영웅을 한 번만 입력하면 메인 집결과 참여 부대 편성, 부대별 병력 수를 알려 드립니다.',
+    tabSquads: '부대', tabHeroes: '영웅 전투력', tabSetup: '설정', entered: '입력한 영웅: {a} / {b}',
+    emptyT: '아직 입력한 영웅이 없습니다', emptyD: '보유한 영웅을 입력하세요. 입력하는 즉시 부대가 여기에 표시됩니다.', emptyB: '영웅 입력',
+    joinT: '참여 부대', joinD: '리더는 첫 번째 영웅 칸에 두세요. 집결에 참여할 때는 첫 번째 영웅의 첫 번째 원정 스킬만 적용됩니다.', copySq: '부대를 텍스트로 복사',
+    benchT: '편성되지 않은 영웅', benchD: '입력했지만 지금은 어느 부대에도 필요하지 않은 영웅입니다.',
+    heroT: '영웅 전투력과 별',
+    all: '전체', paste: '목록 붙여넣기', copyNums: '내 숫자 복사', clear: '모두 지우기', see: '내 부대 보기', showing: '영웅 표시',
+    leadT: '부대 리더', leadD: '리더는 고정됩니다. 나머지 자리는 메인 집결부터 순서대로, 병종이 맞는 남은 영웅 중 가장 강한 영웅이 채웁니다.',
+    minStar: '참여 부대 리더의 최소 별', minStarN: '이보다 낮은 리더는 지원 영웅으로 이동하고 그 부대는 비워 둡니다.',
+    useJ: 'Jeronimo를 사용할까요?', yes: '예, 보유한 경우 사용', no: '아니요, 제외', jNote: '영웅만 바뀌고 병력 수는 바뀌지 않습니다.',
+    troopT: '병력 수', troopD: '모든 부대가 같은 비율을 사용합니다. 방패병과 창병은 올림하고 나머지는 궁병으로 채웁니다.',
+    capJ: '참여 부대당 병력', capM: '메인 집결 부대의 병력(선택)', capMph: '비우면 %로 표시', reset: '리더와 병력 초기화',
+    foot: '부대는 영웅의 강함과 선택한 리더를 기준으로 편성됩니다. 피해량은 계산하지 않습니다. 팬이 만든 도구이며 게임 이미지의 권리는 해당 권리자에게 있습니다.',
+    impT: '영웅 목록 붙여넣기', impD: '한 줄에 영웅 한 명씩 이름, 별, 전투력을 순서에 상관없이 붙여넣으세요. 작은 오타는 괜찮습니다. 저장하기 전에 모든 줄을 직접 확인합니다.', impOk: '목록 확인',
+    clearT: '영웅 숫자를 모두 지울까요?', clearD: '이 기기에 입력한 전투력과 별을 모두 삭제합니다. 리더와 병력 설정은 유지됩니다.', cancel: '취소', close: '닫기',
+    Infantry: '방패병', Lancer: '창병', Marksman: '궁병', gen: '{n}세대', epic: '에픽', main: '메인 집결', joiner: '참여 부대 {n}',
+    slot1: '1번 칸, 리더', slot2: '2번 칸', slot3: '3번 칸', share: '병력 비율', troops: '병력 {n}', send: '보낼 병력', noneLeft: '남은 영웅 없음', noLeader: '리더 없음',
+    rNone: '선택한 리더가 없습니다.', rRepeat: '이미 다른 부대의 리더입니다: {h}.', rMissing: '전투력이 입력되지 않았습니다: {h}.', rOff: '사용하지 않도록 설정됨: {h}.', rStars: '{h}: 리더가 되려면 ★{m} 이상이어야 합니다. 입력한 값은 ★{s}입니다.',
+    nMain: '메인 집결에 리더가 없습니다. {h}의 전투력을 입력하거나 설정에서 다른 리더를 선택하세요.', nMain0: '메인 집결에 리더가 없습니다. 설정에서 선택하세요.', nStars: '별을 확인하세요: {h}. 참여 부대 리더는 ★{m} 이상이어야 합니다.',
+    notEntered: '미입력', off: '사용 안 함', unused: '미편성', stars: '별', power: '전투력', notOwned: '미보유',
+    ePower: '전투력은 0 이상의 숫자여야 합니다.', ePct: '비율은 0에서 100 사이여야 합니다.', eSum: '방패병과 창병의 합은 100%를 넘을 수 없습니다.', eCap: '병력은 1에서 {n} 사이여야 합니다.', eLast: '마지막으로 올바르게 입력한 값이 계속 사용됩니다.',
+    okReset: '리더와 병력을 초기화했습니다', okSquads: '부대를 복사했습니다', okNums: '숫자를 복사했습니다. 메모에 붙여넣어 보관하세요.', copyFail: '이 브라우저에서는 복사할 수 없습니다',
+    impNone: '읽을 내용이 없습니다. 각 줄에 영웅 이름과 별 또는 전투력이 필요합니다.', impDone: '업데이트한 영웅: {n}', cleared: '영웅 숫자를 지웠습니다',
+    txtHead: '곰 사냥 함정 부대(리더가 첫 번째)', txtTroops: '참여 부대 병력', langTitle: '언어를 선택하세요', langDesc: '상단 버튼에서 언제든 변경할 수 있습니다.', langPick: '언어 선택', recommended: '추천', langDone: '언어가 한국어로 변경되었습니다', basic: '기본', advanced: '고급', basicN: '별만 입력', advancedN: '별과 전투력 입력', basicD: '보유한 영웅의 별 등급을 누르세요. 같은 별을 다시 누르면 지워집니다. 별이 없는 영웅은 부대에 편성되지 않습니다.', advancedD: '보유한 영웅의 별을 선택하고 전투력을 {x} 또는 {y} 형식으로 입력하세요. 전투력이 없는 영웅은 부대에 편성되지 않습니다.', savedN: '숫자는 이 기기에만 저장됩니다.', estimate: '추정 결과: 기본 모드는 별이 높은 순, 그다음 최신 세대 순으로 영웅 순위를 정합니다. 실제 강함에 맞는 부대를 보려면 고급 모드에서 전투력을 입력하세요.', rMissingB: '별이 설정되지 않았습니다: {h}.', nMainB: '메인 집결에 리더가 없습니다. {h}의 별을 설정하거나 설정에서 다른 리더를 선택하세요.', modeL: '영웅 입력 방식', revT: '목록을 확인하세요', revD: '초록색 버튼을 누르기 전에는 저장되지 않습니다. 이 목록에 없는 영웅의 숫자는 그대로 유지됩니다.', tOk: '일치', tFix: '“{h}”에서 수정됨', tPick: '영웅을 선택하세요', tDup: '중복됨', tNum: '숫자를 확인하세요', skip: '이 줄 건너뛰기', skipped: '건너뜀', useN: '영웅 저장: {n}', back: '뒤로', noNums: '숫자가 없어 사용하지 않은 줄: {n}', revFix: '빨간색으로 표시된 줄을 먼저 고치거나 건너뛰세요.', revNone: '모든 줄을 건너뛰어 저장할 내용이 없습니다.', change: '변경', swapN: '이미 다른 부대를 이끄는 영웅을 선택하면 두 부대의 리더가 서로 바뀝니다.', nav: '주요 메뉴'
+  },
+  zh: {
+    locale: 'zh-CN', eyebrow: '2931区 • AVG 联盟', title: '猎熊陷阱编队工具',
+    intro: '只需输入一次英雄信息，即可得到主集结和参与集结的编队，以及每支队伍的兵力。',
+    tabSquads: '编队', tabHeroes: '英雄战力', tabSetup: '设置', entered: '已输入英雄：{a} / {b}',
+    emptyT: '尚未输入英雄', emptyD: '请添加您拥有的英雄，编队会立即显示在这里。', emptyB: '输入英雄',
+    joinT: '参与集结的队伍', joinD: '请将队长放在第一个英雄位。参与集结时，只有第一位英雄的第一个远征技能生效。', copySq: '复制编队文字',
+    benchT: '未编入队伍', benchD: '已输入但目前没有队伍需要的英雄。',
+    heroT: '英雄战力与星级',
+    all: '全部', paste: '粘贴列表', copyNums: '复制我的数据', clear: '全部清除', see: '查看我的编队', showing: '显示英雄',
+    leadT: '队长', leadD: '队长固定不变。其余位置从主集结开始，依次由对应兵种中最强的空闲英雄填补。',
+    minStar: '参与队伍队长的最低星级', minStarN: '低于此星级的队长会转为辅助英雄，该队伍则保持空缺。',
+    useJ: '使用 Jeronimo？', yes: '是，如果我拥有该英雄', no: '否，不使用该英雄', jNote: '只影响英雄，不影响兵力。',
+    troopT: '兵力', troopD: '所有队伍使用相同比例。盾兵和矛兵向上取整，其余由射手补足。',
+    capJ: '每支参与队伍的兵力', capM: '主集结队伍的兵力（选填）', capMph: '留空则显示 %', reset: '重置队长和兵力',
+    foot: '编队依据英雄强度和您选择的队长生成，本工具不计算伤害。玩家自制，游戏图片版权归其所有者。',
+    impT: '粘贴英雄列表', impD: '每行粘贴一位英雄，包含名称、星级和战力，顺序不限。小的拼写错误没有关系。保存前您可以逐行核对。', impOk: '核对列表',
+    clearT: '清除所有英雄数据？', clearD: '将删除您在此设备上输入的所有战力和星级。队长和兵力设置会保留。', cancel: '取消', close: '关闭',
+    Infantry: '盾兵', Lancer: '矛兵', Marksman: '射手', gen: '第{n}代', epic: '史诗', main: '主集结', joiner: '参与队伍 {n}',
+    slot1: '1号位，队长', slot2: '2号位', slot3: '3号位', share: '兵力占比', troops: '兵力 {n}', send: '派出兵力', noneLeft: '无可用英雄', noLeader: '无队长',
+    rNone: '未选择队长。', rRepeat: '{h} 已是其他队伍的队长。', rMissing: '未输入 {h} 的战力。', rOff: '{h} 已停用。', rStars: '{h} 需要 ★{m} 才能担任队长，您输入的是 ★{s}。',
+    nMain: '主集结没有队长。请输入 {h} 的战力，或在设置中选择其他队长。', nMain0: '主集结没有队长。请在设置中选择。', nStars: '请检查以下英雄的星级：{h}。参与队伍的队长需要 ★{m} 或以上。',
+    notEntered: '未输入', off: '已停用', unused: '未使用', stars: '星级', power: '战力', notOwned: '未拥有',
+    ePower: '战力必须是大于或等于 0 的数字。', ePct: '百分比必须在 0 到 100 之间。', eSum: '盾兵和矛兵合计不能超过 100%。', eCap: '兵力必须在 1 到 {n} 之间。', eLast: '目前仍使用上一次的有效数值。',
+    okReset: '已重置队长和兵力', okSquads: '已复制编队', okNums: '已复制数据。请粘贴到备忘录中保存。', copyFail: '此浏览器禁止复制',
+    impNone: '没有可读取的内容。每行需要英雄名称以及星级或战力。', impDone: '已更新英雄：{n}', cleared: '已清除英雄数据',
+    txtHead: '猎熊陷阱编队（队长在前）', txtTroops: '参与队伍兵力', langTitle: '选择您的语言', langDesc: '可随时在顶部栏切换。', langPick: '选择语言', recommended: '推荐', langDone: '语言已切换为简体中文', basic: '基础', advanced: '高级', basicN: '仅星级', advancedN: '星级和战力', basicD: '点选您拥有的每位英雄的星级，再次点击同一颗星可清除。没有星级的英雄不会被编入队伍。', advancedD: '为您拥有的每位英雄设置星级并输入战力，格式为 {x} 或 {y}。没有战力的英雄不会被编入队伍。', savedN: '数据仅保存在此设备上。', estimate: '估算结果：基础模式先按星级、再按较新的世代为英雄排序。如需按真实强度编队，请使用高级模式并输入战力。', rMissingB: '未设置 {h} 的星级。', nMainB: '主集结没有队长。请设置 {h} 的星级，或在设置中选择其他队长。', modeL: '英雄输入方式', revT: '核对您的列表', revD: '按下绿色按钮之前不会保存任何内容。不在此列表中的英雄数据保持不变。', tOk: '已匹配', tFix: '已从“{h}”更正', tPick: '请选择英雄', tDup: '重复', tNum: '请检查数字', skip: '跳过此行', skipped: '已跳过', useN: '保存英雄：{n}', back: '返回', noNums: '没有数字而未使用的行：{n}', revFix: '请先修正或跳过标红的行。', revNone: '所有行都已跳过，没有可保存的内容。', change: '更换', swapN: '如果选择的英雄已是其他队伍的队长，两支队伍会互换队长。', nav: '主要栏目'
+  },
+  ja: {
+    locale: 'ja-JP', eyebrow: 'State 2931 • AVG 同盟', title: '熊罠 部隊編成ツール',
+    intro: '英雄を一度入力すると、メイン集結と参加部隊の編成、部隊ごとの兵士数がわかります。',
+    tabSquads: '部隊', tabHeroes: '英雄の戦力', tabSetup: '設定', entered: '入力済みの英雄：{a} / {b}',
+    emptyT: '英雄がまだ入力されていません', emptyD: '持っている英雄を入力してください。入力するとすぐに部隊が表示されます。', emptyB: '英雄を入力',
+    joinT: '参加部隊', joinD: 'リーダーは1番目の英雄枠に置いてください。集結に参加するときは、1番目の英雄の最初の遠征スキルだけが有効です。', copySq: '部隊をテキストでコピー',
+    benchT: '部隊に入っていない英雄', benchD: '入力済みで、今はどの部隊にも必要ない英雄です。',
+    heroT: '英雄の戦力と星',
+    all: 'すべて', paste: 'リストを貼り付け', copyNums: '自分の数値をコピー', clear: 'すべて消去', see: '自分の部隊を見る', showing: '表示する英雄',
+    leadT: '部隊リーダー', leadD: 'リーダーは固定です。残りの枠には、メイン集結から順に、兵種が合う空いている英雄のうち最も強い英雄が入ります。',
+    minStar: '参加部隊リーダーに必要な星', minStarN: 'これより低いリーダーはサポート英雄に回り、その部隊は空のままになります。',
+    useJ: 'Jeronimoを使いますか？', yes: 'はい（所持している場合）', no: 'いいえ、外す', jNote: '変わるのは英雄だけで、兵士数は変わりません。',
+    troopT: '兵士数', troopD: 'すべての部隊で同じ比率を使います。盾兵と槍兵は切り上げ、残りを弓兵で埋めます。',
+    capJ: '参加部隊ごとの兵士数', capM: 'メイン集結部隊の兵士数（任意）', capMph: '空欄なら%で表示', reset: 'リーダーと兵士数をリセット',
+    foot: '部隊は英雄の強さと選んだリーダーをもとに決まります。ダメージは計算しません。ファン制作のツールで、ゲーム画像の権利は権利者に帰属します。',
+    impT: '英雄リストを貼り付け', impD: '1行に英雄1人ずつ、名前・星・戦力を貼り付けてください。順番は自由で、小さなつづり間違いも大丈夫です。保存する前にすべての行を確認できます。', impOk: 'リストを確認',
+    clearT: '英雄の数値をすべて消去しますか？', clearD: 'この端末で入力した戦力と星をすべて削除します。リーダーと兵士数の設定は残ります。', cancel: 'キャンセル', close: '閉じる',
+    Infantry: '盾兵', Lancer: '槍兵', Marksman: '弓兵', gen: '第{n}世代', epic: 'エピック', main: 'メイン集結', joiner: '参加部隊 {n}',
+    slot1: '1枠目・リーダー', slot2: '2枠目', slot3: '3枠目', share: '兵士比率', troops: '兵士 {n}', send: '送る兵士', noneLeft: '残りなし', noLeader: 'リーダーなし',
+    rNone: 'リーダーが選ばれていません。', rRepeat: '{h} はすでに別の部隊のリーダーです。', rMissing: '{h} の戦力が入力されていません。', rOff: '{h} は使わない設定です。', rStars: '{h} がリーダーになるには ★{m} が必要です。入力値は ★{s} です。',
+    nMain: 'メイン集結にリーダーがいません。{h} の戦力を入力するか、設定で別のリーダーを選んでください。', nMain0: 'メイン集結にリーダーがいません。設定で選んでください。', nStars: '星を確認してください：{h}。参加部隊のリーダーには ★{m} 以上が必要です。',
+    notEntered: '未入力', off: '使わない', unused: '未使用', stars: '星', power: '戦力', notOwned: '未所持',
+    ePower: '戦力は0以上の数値で入力してください。', ePct: '割合は0から100の間で入力してください。', eSum: '盾兵と槍兵の合計は100%を超えられません。', eCap: '兵士数は1から{n}の間で入力してください。', eLast: '最後に入力された有効な数値を使用しています。',
+    okReset: 'リーダーと兵士数をリセットしました', okSquads: '部隊をコピーしました', okNums: '数値をコピーしました。メモに貼り付けて保管してください。', copyFail: 'このブラウザではコピーできません',
+    impNone: '読み取れる内容がありません。各行に英雄名と、星または戦力が必要です。', impDone: '更新した英雄：{n}', cleared: '英雄の数値を消去しました',
+    txtHead: '熊罠の部隊（先頭がリーダー）', txtTroops: '参加部隊の兵士', langTitle: '言語を選択してください', langDesc: '上部のボタンからいつでも切り替えられます。', langPick: '言語を選択', recommended: 'おすすめ', langDone: '言語を日本語に変更しました', basic: 'かんたん', advanced: '詳細', basicN: '星のみ', advancedN: '星と戦力', basicD: '持っている英雄の星をタップしてください。同じ星をもう一度タップすると消えます。星のない英雄は部隊に入りません。', advancedD: '持っている英雄の星を選び、戦力を {x} または {y} の形で入力してください。戦力のない英雄は部隊に入りません。', savedN: '数値はこの端末にのみ保存されます。', estimate: '推定結果：かんたんモードは、星の多い順、次に新しい世代順で英雄を並べます。実際の強さで編成するには、詳細モードで戦力を入力してください。', rMissingB: '{h} の星が設定されていません。', nMainB: 'メイン集結にリーダーがいません。{h} の星を設定するか、設定で別のリーダーを選んでください。', modeL: '英雄の入力方法', revT: 'リストの確認', revD: '緑のボタンを押すまで保存されません。このリストにない英雄の数値はそのまま残ります。', tOk: '一致', tFix: '「{h}」から修正', tPick: '英雄を選んでください', tDup: '重複', tNum: '数値を確認', skip: 'この行をスキップ', skipped: 'スキップ', useN: '英雄を保存：{n}', back: '戻る', noNums: '数値がないため使わなかった行：{n}', revFix: '赤い枠の行を先に直すか、スキップしてください。', revNone: 'すべての行がスキップされているため、保存するものがありません。', change: '変更', swapN: 'すでに別の部隊を率いている英雄を選ぶと、2つの部隊のリーダーが入れ替わります。', nav: 'メインメニュー'
+  },
+  es: {
+    locale: 'es-MX', eyebrow: 'Estado 2931 • Alianza AVG', title: 'Creador de Escuadrones para la Trampa de Oso',
+    intro: 'Ingresa tus héroes una sola vez y obtén tu rally principal y tus escuadrones de apoyo, con las tropas de cada marcha.',
+    tabSquads: 'Escuadrones', tabHeroes: 'Poder de Héroes', tabSetup: 'Ajustes', entered: 'Héroes ingresados: {a} / {b}',
+    emptyT: 'Aún no hay héroes', emptyD: 'Agrega los héroes que tienes. Tus escuadrones aparecerán aquí al instante.', emptyB: 'Ingresar héroes',
+    joinT: 'Escuadrones para unirse a rallies', joinD: 'Mantén al líder en el primer espacio de héroe. Al unirte a un rally, solo cuenta la primera habilidad de expedición del primer héroe.', copySq: 'Copiar escuadrones como texto',
+    benchT: 'Fuera de los escuadrones', benchD: 'Héroes que ingresaste y que ningún escuadrón necesita ahora.',
+    heroT: 'Poder y estrellas de héroes',
+    all: 'Todos', paste: 'Pegar una lista', copyNums: 'Copiar mis números', clear: 'Borrar todo', see: 'Ver mis escuadrones', showing: 'Mostrar héroes',
+    leadT: 'Líderes de escuadrón', leadD: 'Los líderes son fijos. Cada lugar restante es para tu héroe libre más fuerte del tipo correcto, empezando por el rally principal.',
+    minStar: 'Estrellas mínimas para un líder de apoyo', minStarN: 'Un líder con menos estrellas pasa a los héroes de apoyo y ese escuadrón queda vacío.',
+    useJ: '¿Usar a Jeronimo?', yes: 'Sí, si tengo este héroe', no: 'No, dejarlo fuera', jNote: 'Solo cambia los héroes, no las tropas.',
+    troopT: 'Cantidad de tropas', troopD: 'Todos los escuadrones usan la misma proporción. Infantería y Lanceros se redondean hacia arriba y los Tiradores completan el resto.',
+    capJ: 'Tropas por marcha de apoyo', capM: 'Tropas en tu marcha del rally principal (opcional)', capMph: 'Vacío muestra %', reset: 'Restablecer líderes y tropas',
+    foot: 'Los escuadrones se eligen según la fuerza de los héroes y tus líderes. Esta herramienta no calcula el daño. Hecha por fans; las imágenes del juego pertenecen a su propietario.',
+    impT: 'Pegar una lista de héroes', impD: 'Pega un héroe por línea con nombre, estrellas y poder, en cualquier orden. Los errores pequeños de ortografía no importan. Revisas cada línea antes de guardar.', impOk: 'Revisar la lista',
+    clearT: '¿Borrar todos los números de héroes?', clearD: 'Se eliminarán todo el poder y las estrellas que ingresaste en este dispositivo. Los líderes y las tropas se conservan.', cancel: 'Cancelar', close: 'Cerrar',
+    Infantry: 'Infantería', Lancer: 'Lanceros', Marksman: 'Tiradores', gen: 'Gen. {n}', epic: 'Épico', main: 'Rally principal', joiner: 'Apoyo {n}',
+    slot1: '1.º, líder', slot2: '2.º', slot3: '3.º', share: 'Proporción', troops: '{n} tropas', send: 'Tropas para enviar', noneLeft: 'No quedan', noLeader: 'Sin líder',
+    rNone: 'No hay líder elegido.', rRepeat: '{h} ya lidera otro escuadrón.', rMissing: 'Falta el poder de {h}.', rOff: '{h} está desactivado.', rStars: '{h} necesita ★{m} para liderar. Ingresaste ★{s}.',
+    nMain: 'Tu rally principal no tiene líder. Ingresa el poder de {h} o elige otro líder en Ajustes.', nMain0: 'Tu rally principal no tiene líder. Elige uno en Ajustes.', nStars: 'Revisa las estrellas de: {h}. Los líderes de apoyo necesitan ★{m} o más.',
+    notEntered: 'Sin datos', off: 'Desactivado', unused: 'Sin usar', stars: 'Estr.', power: 'Poder', notOwned: 'No lo tengo',
+    ePower: 'El poder debe ser un número igual o mayor que 0.', ePct: 'Los porcentajes deben estar entre 0 y 100.', eSum: 'Infantería y Lanceros no pueden sumar más de 100 %.', eCap: 'Las tropas deben estar entre 1 y {n}.', eLast: 'Se sigue usando el último número válido.',
+    okReset: 'Líderes y tropas restablecidos', okSquads: 'Escuadrones copiados', okNums: 'Números copiados. Pégalos en una nota para conservarlos.', copyFail: 'Este navegador bloquea la copia',
+    impNone: 'No hay nada que leer. Cada línea necesita un nombre de héroe con estrellas o poder.', impDone: 'Héroes actualizados: {n}', cleared: 'Números de héroes borrados',
+    txtHead: 'Escuadrones de la Trampa de Oso (líder primero)', txtTroops: 'Tropas de apoyo', langTitle: 'Elige tu Idioma', langDesc: 'Puedes cambiarlo en cualquier momento arriba.', langPick: 'Seleccionar idioma', recommended: 'Recomendado', langDone: 'Idioma cambiado a Español', basic: 'Básico', advanced: 'Avanzado', basicN: 'Solo estrellas', advancedN: 'Estrellas y poder', basicD: 'Toca el nivel de estrellas de cada héroe que tienes. Toca la misma estrella otra vez para borrarla. Los héroes sin estrellas nunca entran en un escuadrón.', advancedD: 'Marca las estrellas y escribe el poder de cada héroe que tienes, como {x} o {y}. Los héroes sin poder nunca entran en un escuadrón.', savedN: 'Los números se guardan solo en este dispositivo.', estimate: 'Estimación: el modo Básico ordena a los héroes por estrellas y luego por generación más nueva. Para escuadrones según tu fuerza real, usa el modo Avanzado e ingresa el poder.', rMissingB: 'Faltan las estrellas de {h}.', nMainB: 'Tu rally principal no tiene líder. Marca las estrellas de {h} o elige otro líder en Ajustes.', modeL: 'Cómo ingresar héroes', revT: 'Revisa tu lista', revD: 'Nada se guarda hasta que pulses el botón verde. Los héroes que no están en la lista conservan sus números.', tOk: 'Coincide', tFix: 'Corregido de “{h}”', tPick: 'Elige el héroe', tDup: 'Repetido', tNum: 'Revisa los números', skip: 'Omitir esta línea', skipped: 'Omitida', useN: 'Guardar héroes: {n}', back: 'Atrás', noNums: 'Líneas sin números, no usadas: {n}', revFix: 'Primero corrige u omite las líneas marcadas en rojo.', revNone: 'Omitiste todas las líneas, así que no hay nada que guardar.', change: 'Cambiar', swapN: 'Si eliges un héroe que ya lidera otro escuadrón, los dos escuadrones intercambian líderes.', nav: 'Secciones principales'
+  },
+  pt: {
+    locale: 'pt-BR', eyebrow: 'Estado 2931 • Aliança AVG', title: 'Montador de Esquadrões para a Armadilha de Urso',
+    intro: 'Informe seus heróis uma única vez e receba seu rally principal e os esquadrões de apoio, com as tropas de cada marcha.',
+    tabSquads: 'Esquadrões', tabHeroes: 'Poder dos Heróis', tabSetup: 'Ajustes', entered: 'Heróis informados: {a} / {b}',
+    emptyT: 'Nenhum herói informado ainda', emptyD: 'Adicione os heróis que você tem. Seus esquadrões aparecem aqui na hora.', emptyB: 'Informar heróis',
+    joinT: 'Esquadrões para entrar em rallies', joinD: 'Mantenha o líder no primeiro espaço de herói. Ao entrar em um rally, só conta a primeira habilidade de expedição do primeiro herói.', copySq: 'Copiar esquadrões como texto',
+    benchT: 'Fora dos esquadrões', benchD: 'Heróis informados que nenhum esquadrão precisa agora.',
+    heroT: 'Poder e estrelas dos heróis',
+    all: 'Todos', paste: 'Colar uma lista', copyNums: 'Copiar meus números', clear: 'Limpar tudo', see: 'Ver meus esquadrões', showing: 'Mostrar heróis',
+    leadT: 'Líderes dos esquadrões', leadD: 'Os líderes são fixos. Cada lugar restante vai para o seu herói livre mais forte do tipo certo, começando pelo rally principal.',
+    minStar: 'Mínimo de estrelas para um líder de apoio', minStarN: 'Um líder abaixo disso vai para os heróis de suporte, e o esquadrão dele fica vazio.',
+    useJ: 'Usar Jeronimo?', yes: 'Sim, se eu tiver este herói', no: 'Não, deixar de fora', jNote: 'Isso muda só os heróis, não as tropas.',
+    troopT: 'Quantidade de tropas', troopD: 'Todos os esquadrões usam a mesma proporção. Infantaria e Lanceiros são arredondados para cima, e os Atiradores completam o restante.',
+    capJ: 'Tropas por marcha de apoio', capM: 'Tropas na sua marcha do rally principal (opcional)', capMph: 'Em branco mostra %', reset: 'Redefinir líderes e tropas',
+    foot: 'Os esquadrões são escolhidos pela força dos heróis e pelos líderes que você definiu. Esta ferramenta não calcula dano. Feita por fãs; as imagens do jogo pertencem ao seu proprietário.',
+    impT: 'Colar uma lista de heróis', impD: 'Cole um herói por linha com nome, estrelas e poder, em qualquer ordem. Pequenos erros de digitação não têm problema. Você confere cada linha antes de salvar.', impOk: 'Conferir a lista',
+    clearT: 'Limpar todos os números dos heróis?', clearD: 'Isso remove todo o poder e as estrelas que você informou neste aparelho. Os líderes e as tropas são mantidos.', cancel: 'Cancelar', close: 'Fechar',
+    Infantry: 'Infantaria', Lancer: 'Lanceiros', Marksman: 'Atiradores', gen: 'Ger. {n}', epic: 'Épico', main: 'Rally principal', joiner: 'Apoio {n}',
+    slot1: '1º, líder', slot2: '2º', slot3: '3º', share: 'Proporção', troops: '{n} tropas', send: 'Tropas a enviar', noneLeft: 'Nenhum livre', noLeader: 'Sem líder',
+    rNone: 'Nenhum líder escolhido.', rRepeat: '{h} já lidera outro esquadrão.', rMissing: 'Falta o poder de {h}.', rOff: '{h} está desativado.', rStars: '{h} precisa de ★{m} para liderar. Você informou ★{s}.',
+    nMain: 'Seu rally principal está sem líder. Informe o poder de {h} ou escolha outro líder em Ajustes.', nMain0: 'Seu rally principal está sem líder. Escolha um em Ajustes.', nStars: 'Confira as estrelas de: {h}. Líderes de apoio precisam de ★{m} ou mais.',
+    notEntered: 'Sem dados', off: 'Desativado', unused: 'Não usado', stars: 'Estr.', power: 'Poder', notOwned: 'Não tenho',
+    ePower: 'O poder deve ser um número igual ou maior que 0.', ePct: 'As porcentagens devem ser de 0 a 100.', eSum: 'Infantaria e Lanceiros não podem somar mais de 100%.', eCap: 'As tropas devem ser de 1 a {n}.', eLast: 'O último número válido continua em uso.',
+    okReset: 'Líderes e tropas redefinidos', okSquads: 'Esquadrões copiados', okNums: 'Números copiados. Cole em uma nota para guardar.', copyFail: 'Este navegador bloqueia a cópia',
+    impNone: 'Não há nada para ler. Cada linha precisa de um nome de herói com estrelas ou poder.', impDone: 'Heróis atualizados: {n}', cleared: 'Números dos heróis apagados',
+    txtHead: 'Esquadrões da Armadilha de Urso (líder primeiro)', txtTroops: 'Tropas de apoio', langTitle: 'Escolha seu Idioma', langDesc: 'Você pode trocar a qualquer momento no topo.', langPick: 'Selecionar idioma', recommended: 'Recomendado', langDone: 'Idioma alterado para Português', basic: 'Básico', advanced: 'Avançado', basicN: 'Só estrelas', advancedN: 'Estrelas e poder', basicD: 'Toque no nível de estrelas de cada herói que você tem. Toque na mesma estrela de novo para limpar. Heróis sem estrelas nunca entram em um esquadrão.', advancedD: 'Marque as estrelas e digite o poder de cada herói que você tem, como {x} ou {y}. Heróis sem poder nunca entram em um esquadrão.', savedN: 'Os números ficam salvos só neste aparelho.', estimate: 'Estimativa: o modo Básico ordena os heróis por estrelas e depois pela geração mais nova. Para esquadrões com base na sua força real, use o modo Avançado e informe o poder.', rMissingB: 'Faltam as estrelas de {h}.', nMainB: 'Seu rally principal está sem líder. Marque as estrelas de {h} ou escolha outro líder em Ajustes.', modeL: 'Como informar heróis', revT: 'Confira sua lista', revD: 'Nada é salvo até você tocar no botão verde. Os heróis fora desta lista mantêm seus números.', tOk: 'Encontrado', tFix: 'Corrigido de “{h}”', tPick: 'Escolha o herói', tDup: 'Repetido', tNum: 'Confira os números', skip: 'Pular esta linha', skipped: 'Pulada', useN: 'Salvar heróis: {n}', back: 'Voltar', noNums: 'Linhas sem números, não usadas: {n}', revFix: 'Primeiro corrija ou pule as linhas marcadas em vermelho.', revNone: 'Todas as linhas foram puladas, então não há nada para salvar.', change: 'Trocar', swapN: 'Se você escolher um herói que já lidera outro esquadrão, os dois esquadrões trocam de líder.', nav: 'Seções principais'
+  },
+  tr: {
+    locale: 'tr-TR', eyebrow: 'Eyalet 2931 • AVG İttifakı', title: 'Ayı Tuzağı Takım Oluşturucu',
+    intro: 'Kahramanlarınızı bir kez girin; ana rallinizi, katılım takımlarınızı ve her yürüyüş için birlik sayılarını görün.',
+    tabSquads: 'Takımlar', tabHeroes: 'Kahraman Gücü', tabSetup: 'Ayarlar', entered: 'Girilen kahraman: {a} / {b}',
+    emptyT: 'Henüz kahraman girilmedi', emptyD: 'Sahip olduğunuz kahramanları ekleyin. Takımlarınız hemen burada görünür.', emptyB: 'Kahramanları gir',
+    joinT: 'Katılım takımları', joinD: 'Lideri ilk kahraman yuvasında tutun. Bir ralliye katıldığınızda yalnızca ilk kahramanın ilk sefer yeteneği geçerli olur.', copySq: 'Takımları metin olarak kopyala',
+    benchT: 'Takım dışında', benchD: 'Girdiğiniz ama şu anda hiçbir takımın ihtiyaç duymadığı kahramanlar.',
+    heroT: 'Kahraman gücü ve yıldızları',
+    all: 'Tümü', paste: 'Liste yapıştır', copyNums: 'Sayılarımı kopyala', clear: 'Tümünü temizle', see: 'Takımlarımı gör', showing: 'Kahramanları göster',
+    leadT: 'Takım liderleri', leadD: 'Liderler sabittir. Kalan her yer, ana ralliden başlayarak doğru türdeki en güçlü boş kahramanınıza verilir.',
+    minStar: 'Katılım lideri için en az yıldız', minStarN: 'Bunun altındaki lider destek kahramanlarına geçer ve o takım boş kalır.',
+    useJ: 'Jeronimo kullanılsın mı?', yes: 'Evet, bu kahramana sahipsem', no: 'Hayır, dışarıda bırak', jNote: 'Yalnızca kahramanları değiştirir, birlik sayılarını değiştirmez.',
+    troopT: 'Birlik sayıları', troopD: 'Tüm takımlar aynı oranı kullanır. Piyade ve Mızrakçı yukarı yuvarlanır, kalanını Nişancı doldurur.',
+    capJ: 'Katılım yürüyüşü başına birlik', capM: 'Ana ralli yürüyüşünüzdeki birlik (isteğe bağlı)', capMph: 'Boşsa % gösterir', reset: 'Liderleri ve birlikleri sıfırla',
+    foot: 'Takımlar kahramanların kuvvetine ve seçtiğiniz liderlere göre belirlenir. Bu araç hasar hesaplamaz. Hayran yapımıdır; oyun görselleri sahibine aittir.',
+    impT: 'Kahraman listesi yapıştır', impD: 'Her satıra bir kahraman gelecek şekilde ad, yıldız ve gücü istediğiniz sırayla yapıştırın. Küçük yazım hataları sorun değildir. Kaydetmeden önce her satırı kontrol edersiniz.', impOk: 'Listeyi kontrol et',
+    clearT: 'Tüm kahraman sayıları temizlensin mi?', clearD: 'Bu cihazda girdiğiniz tüm güç ve yıldız değerleri silinir. Lider ve birlik ayarlarınız kalır.', cancel: 'İptal', close: 'Kapat',
+    Infantry: 'Piyade', Lancer: 'Mızrakçı', Marksman: 'Nişancı', gen: '{n}. Nesil', epic: 'Epik', main: 'Ana ralli', joiner: 'Katılım {n}',
+    slot1: '1. yuva, lider', slot2: '2. yuva', slot3: '3. yuva', share: 'Birlik oranı', troops: '{n} birlik', send: 'Gönderilecek birlik', noneLeft: 'Kalmadı', noLeader: 'Lider yok',
+    rNone: 'Lider seçilmedi.', rRepeat: '{h} zaten başka bir takımın lideri.', rMissing: 'Güç girilmedi: {h}.', rOff: '{h} kapalı.', rStars: '{h} için liderlik sınırı ★{m}. Girdiğiniz değer: ★{s}.',
+    nMain: 'Ana rallinizin lideri yok. {h} için güç girin veya Ayarlar bölümünden başka bir lider seçin.', nMain0: 'Ana rallinizin lideri yok. Ayarlar bölümünden bir lider seçin.', nStars: 'Yıldızları kontrol edin: {h}. Katılım liderleri en az ★{m} olmalıdır.',
+    notEntered: 'Girilmedi', off: 'Kapalı', unused: 'Boşta', stars: 'Yıldız', power: 'Güç', notOwned: 'Bende yok',
+    ePower: 'Güç, 0 veya daha büyük bir sayı olmalıdır.', ePct: 'Yüzdeler 0 ile 100 arasında olmalıdır.', eSum: 'Piyade ve Mızrakçı toplamı %100’ü aşamaz.', eCap: 'Birlik sayısı 1 ile {n} arasında olmalıdır.', eLast: 'Son geçerli sayı kullanılmaya devam ediyor.',
+    okReset: 'Liderler ve birlikler sıfırlandı', okSquads: 'Takımlar kopyalandı', okNums: 'Sayılar kopyalandı. Saklamak için bir nota yapıştırın.', copyFail: 'Bu tarayıcı kopyalamayı engelliyor',
+    impNone: 'Okunacak bir şey yok. Her satırda kahraman adı ile yıldız veya güç olmalıdır.', impDone: 'Güncellenen kahraman: {n}', cleared: 'Kahraman sayıları temizlendi',
+    txtHead: 'Ayı Tuzağı takımları (önce lider)', txtTroops: 'Katılım birlikleri', langTitle: 'Dilinizi Seçin', langDesc: 'Üst çubuktan istediğiniz zaman değiştirebilirsiniz.', langPick: 'Dil seç', recommended: 'Önerilen', langDone: 'Dil Türkçe olarak değiştirildi', basic: 'Temel', advanced: 'Gelişmiş', basicN: 'Yalnızca yıldız', advancedN: 'Yıldız ve güç', basicD: 'Sahip olduğunuz her kahramanın yıldız seviyesine dokunun. Silmek için aynı yıldıza tekrar dokunun. Yıldızı olmayan kahramanlar hiçbir takıma yerleştirilmez.', advancedD: 'Sahip olduğunuz her kahramanın yıldızını seçin ve gücünü {x} veya {y} şeklinde yazın. Gücü olmayan kahramanlar hiçbir takıma yerleştirilmez.', savedN: 'Sayılar yalnızca bu cihazda saklanır.', estimate: 'Tahmin: Temel mod, kahramanları önce yıldıza, sonra daha yeni nesle göre sıralar. Gerçek gücünüze dayalı takımlar için Gelişmiş modu kullanın ve güç girin.', rMissingB: 'Yıldız seçilmedi: {h}.', nMainB: 'Ana rallinizin lideri yok. {h} için yıldız seçin veya Ayarlar bölümünden başka bir lider seçin.', modeL: 'Kahraman giriş yöntemi', revT: 'Listenizi kontrol edin', revD: 'Yeşil düğmeye basana kadar hiçbir şey kaydedilmez. Bu listede olmayan kahramanların sayıları değişmez.', tOk: 'Eşleşti', tFix: '“{h}” düzeltildi', tPick: 'Kahramanı seçin', tDup: 'İki kez yazılmış', tNum: 'Sayıları kontrol edin', skip: 'Bu satırı atla', skipped: 'Atlandı', useN: 'Kahramanları kaydet: {n}', back: 'Geri', noNums: 'Sayı içermediği için kullanılmayan satırlar: {n}', revFix: 'Önce kırmızı işaretli satırları düzeltin veya atlayın.', revNone: 'Tüm satırlar atlandı, kaydedilecek bir şey yok.', change: 'Değiştir', swapN: 'Zaten başka bir takıma liderlik eden bir kahraman seçerseniz iki takım liderlerini değiştirir.', nav: 'Ana bölümler'
+  },
+  ar: {
+    locale: 'en-US', eyebrow: 'الولاية 2931 • تحالف AVG', title: 'منشئ فرق فخ الدب',
+    intro: 'أدخل أبطالك مرة واحدة لتحصل على حشدك الرئيسي وفرق الانضمام، مع أعداد القوات لكل مسيرة.',
+    tabSquads: 'الفرق', tabHeroes: 'قوة الأبطال', tabSetup: 'الإعدادات', entered: 'الأبطال المُدخلون: {a} / {b}',
+    emptyT: 'لم يتم إدخال أي أبطال بعد', emptyD: 'أضف الأبطال الذين تملكهم، وستظهر فرقك هنا فوراً.', emptyB: 'إدخال الأبطال',
+    joinT: 'فرق الانضمام', joinD: 'أبقِ القائد في خانة البطل الأولى. عند الانضمام إلى حشد، تُحتسب فقط مهارة الحملة الأولى للبطل الأول.', copySq: 'نسخ الفرق كنص',
+    benchT: 'خارج الفرق', benchD: 'أبطال أدخلتهم ولا يحتاجهم أي فريق حالياً.',
+    heroT: 'قوة الأبطال ونجومهم',
+    all: 'الكل', paste: 'لصق قائمة', copyNums: 'نسخ أرقامي', clear: 'مسح الكل', see: 'عرض فرقي', showing: 'عرض الأبطال',
+    leadT: 'قادة الفرق', leadD: 'القادة ثابتون. يذهب كل مكان آخر إلى أقوى بطل متاح من النوع المناسب، بدءاً بالحشد الرئيسي.',
+    minStar: 'أدنى عدد نجوم لقائد الانضمام', minStarN: 'القائد الأقل من ذلك ينتقل إلى أبطال الدعم ويبقى ذلك الفريق فارغاً.',
+    useJ: 'استخدام Jeronimo؟', yes: 'نعم، إذا كنت أملك هذا البطل', no: 'لا، استبعاد هذا البطل', jNote: 'يغيّر هذا الأبطال فقط، وليس أعداد القوات.',
+    troopT: 'أعداد القوات', troopD: 'تستخدم كل الفرق النسبة نفسها. يُقرَّب عدد المشاة والرمّاحين إلى الأعلى، ويكمل الرماة الباقي.',
+    capJ: 'القوات لكل مسيرة انضمام', capM: 'القوات في مسيرة حشدك الرئيسي (اختياري)', capMph: 'الفارغ يعرض %', reset: 'إعادة ضبط القادة والقوات',
+    foot: 'تُختار الفرق حسب قوة الأبطال والقادة الذين حددتهم. لا تحسب هذه الأداة الضرر. من صنع المعجبين، وصور اللعبة ملك لصاحبها.',
+    impT: 'لصق قائمة أبطال', impD: 'الصق بطلاً واحداً في كل سطر مع الاسم والنجوم والقوة بأي ترتيب. لا بأس بالأخطاء الإملائية الصغيرة. ستراجع كل سطر قبل الحفظ.', impOk: 'مراجعة القائمة',
+    clearT: 'مسح كل أرقام الأبطال؟', clearD: 'سيؤدي هذا إلى حذف كل القوة والنجوم التي أدخلتها على هذا الجهاز. تبقى إعدادات القادة والقوات.', cancel: 'إلغاء', close: 'إغلاق',
+    Infantry: 'مشاة', Lancer: 'رمّاحون', Marksman: 'رماة', gen: 'الجيل {n}', epic: 'ملحمي', main: 'الحشد الرئيسي', joiner: 'الانضمام {n}',
+    slot1: 'الخانة 1، القائد', slot2: 'الخانة 2', slot3: 'الخانة 3', share: 'نسبة القوات', troops: 'القوات: {n}', send: 'القوات المطلوب إرسالها', noneLeft: 'لا يوجد متاح', noLeader: 'بدون قائد',
+    rNone: 'لم يتم اختيار قائد.', rRepeat: '{h} يقود فريقاً آخر بالفعل.', rMissing: 'لم يتم إدخال قوة {h}.', rOff: 'تم إيقاف {h}.', rStars: 'يحتاج {h} إلى ★{m} للقيادة. أدخلت ★{s}.',
+    nMain: 'حشدك الرئيسي بلا قائد. أدخل قوة {h} أو اختر قائداً آخر من الإعدادات.', nMain0: 'حشدك الرئيسي بلا قائد. اختر قائداً من الإعدادات.', nStars: 'تحقق من نجوم: {h}. يحتاج قادة الانضمام إلى ★{m} أو أكثر.',
+    notEntered: 'غير مُدخل', off: 'متوقف', unused: 'غير مستخدم', stars: 'النجوم', power: 'القوة', notOwned: 'لا أملكه',
+    ePower: 'يجب أن تكون القوة رقماً يساوي 0 أو أكثر.', ePct: 'يجب أن تكون النسب من 0 إلى 100.', eSum: 'لا يمكن أن يتجاوز مجموع المشاة والرمّاحين 100%.', eCap: 'يجب أن يكون عدد القوات من 1 إلى {n}.', eLast: 'لا يزال آخر رقم صحيح مستخدماً.',
+    okReset: 'تمت إعادة ضبط القادة والقوات', okSquads: 'تم نسخ الفرق', okNums: 'تم نسخ الأرقام. الصقها في ملاحظة للاحتفاظ بها.', copyFail: 'النسخ محظور في هذا المتصفح',
+    impNone: 'لا يوجد ما يمكن قراءته. يحتاج كل سطر إلى اسم بطل مع النجوم أو القوة.', impDone: 'الأبطال المُحدَّثون: {n}', cleared: 'تم مسح أرقام الأبطال',
+    txtHead: 'فرق فخ الدب (القائد أولاً)', txtTroops: 'قوات الانضمام', langTitle: 'اختر لغتك', langDesc: 'يمكنك التغيير في أي وقت من الشريط العلوي.', langPick: 'اختيار اللغة', recommended: 'موصى به', langDone: 'تم تغيير اللغة إلى العربية', basic: 'أساسي', advanced: 'متقدم', basicN: 'النجوم فقط', advancedN: 'النجوم والقوة', basicD: 'اضغط على مستوى نجوم كل بطل تملكه. اضغط على النجمة نفسها مرة أخرى لمسحها. لا يوضع البطل بلا نجوم في أي فريق.', advancedD: 'حدّد نجوم كل بطل تملكه واكتب قوته بصيغة {x} أو {y}. لا يوضع البطل بلا قوة في أي فريق.', savedN: 'تُحفظ الأرقام على هذا الجهاز فقط.', estimate: 'تقدير: يرتّب الوضع الأساسي الأبطال حسب النجوم ثم الجيل الأحدث. للحصول على فرق حسب قوتك الفعلية، استخدم الوضع المتقدم وأدخل القوة.', rMissingB: 'لم يتم تحديد نجوم {h}.', nMainB: 'حشدك الرئيسي بلا قائد. حدّد نجوم {h} أو اختر قائداً آخر من الإعدادات.', modeL: 'طريقة إدخال الأبطال', revT: 'راجع قائمتك', revD: 'لن يُحفظ شيء حتى تضغط الزر الأخضر. الأبطال غير الموجودين في هذه القائمة تبقى أرقامهم كما هي.', tOk: 'مطابق', tFix: 'صُحِّح من “{h}”', tPick: 'اختر البطل', tDup: 'مكرر', tNum: 'تحقق من الأرقام', skip: 'تخطي هذا السطر', skipped: 'تم التخطي', useN: 'حفظ الأبطال: {n}', back: 'رجوع', noNums: 'أسطر بلا أرقام لم تُستخدم: {n}', revFix: 'صحّح الأسطر المحددة بالأحمر أو تخطّها أولاً.', revNone: 'تم تخطي كل الأسطر، فلا يوجد ما يُحفظ.', change: 'تغيير', swapN: 'إذا اخترت بطلاً يقود فريقاً آخر، يتبادل الفريقان القادة.', nav: 'الأقسام الرئيسية'
+  },
+  id: {
+    locale: 'id-ID', eyebrow: 'State 2931 • Aliansi AVG', title: 'Penyusun Pasukan Bear Trap',
+    intro: 'Masukkan pahlawan Anda sekali saja untuk mendapatkan rally utama dan regu rally lain, lengkap dengan jumlah pasukan tiap march.',
+    tabSquads: 'Regu', tabHeroes: 'Kekuatan Pahlawan', tabSetup: 'Pengaturan', entered: 'Pahlawan terisi: {a} / {b}',
+    emptyT: 'Belum ada pahlawan', emptyD: 'Tambahkan pahlawan yang Anda miliki. Regu Anda langsung muncul di sini.', emptyB: 'Isi pahlawan',
+    joinT: 'Regu untuk ikut rally', joinD: 'Tempatkan pemimpin di slot pahlawan pertama. Saat Anda ikut rally, hanya skill Expedition pertama dari pahlawan pertama yang berlaku.', copySq: 'Salin regu sebagai teks',
+    benchT: 'Tidak masuk regu', benchD: 'Pahlawan yang sudah diisi tetapi belum dibutuhkan regu mana pun.',
+    heroT: 'Kekuatan dan bintang pahlawan',
+    all: 'Semua', paste: 'Tempel daftar', copyNums: 'Salin angka saya', clear: 'Hapus semua', see: 'Lihat regu saya', showing: 'Tampilkan pahlawan',
+    leadT: 'Pemimpin regu', leadD: 'Pemimpin bersifat tetap. Tempat lainnya diisi pahlawan bebas terkuat dengan tipe yang sesuai, dimulai dari rally utama.',
+    minStar: 'Bintang minimum pemimpin regu ikut rally', minStarN: 'Pemimpin di bawah angka ini menjadi pahlawan pendukung, dan regunya dibiarkan kosong.',
+    useJ: 'Gunakan Jeronimo?', yes: 'Ya, jika saya memilikinya', no: 'Tidak, jangan dipakai', jNote: 'Ini hanya mengubah pahlawan, bukan jumlah pasukan.',
+    troopT: 'Jumlah pasukan', troopD: 'Semua regu memakai rasio yang sama. Infanteri dan Lancer dibulatkan ke atas, sisanya diisi Marksman.',
+    capJ: 'Pasukan per march ikut rally', capM: 'Pasukan di march rally utama Anda (opsional)', capMph: 'Kosong = tampil %', reset: 'Atur ulang pemimpin dan pasukan',
+    foot: 'Regu dipilih berdasarkan kekuatan pahlawan dan pemimpin pilihan Anda. Alat ini tidak menghitung damage. Buatan penggemar; gambar game adalah milik pemiliknya.',
+    impT: 'Tempel daftar pahlawan', impD: 'Tempel satu pahlawan per baris berisi nama, bintang, dan kekuatan, urutannya bebas. Salah ketik kecil tidak masalah. Anda memeriksa setiap baris sebelum disimpan.', impOk: 'Periksa daftar',
+    clearT: 'Hapus semua angka pahlawan?', clearD: 'Semua kekuatan dan bintang yang Anda isi di perangkat ini akan dihapus. Pengaturan pemimpin dan pasukan tetap ada.', cancel: 'Batal', close: 'Tutup',
+    Infantry: 'Infanteri', Lancer: 'Lancer', Marksman: 'Marksman', gen: 'Gen {n}', epic: 'Epik', main: 'Rally utama', joiner: 'Ikut rally {n}',
+    slot1: 'Slot 1, pemimpin', slot2: 'Slot 2', slot3: 'Slot 3', share: 'Rasio pasukan', troops: '{n} pasukan', send: 'Pasukan yang dikirim', noneLeft: 'Tidak ada lagi', noLeader: 'Tanpa pemimpin',
+    rNone: 'Belum ada pemimpin.', rRepeat: '{h} sudah memimpin regu lain.', rMissing: 'Kekuatan {h} belum diisi.', rOff: '{h} dinonaktifkan.', rStars: '{h} perlu ★{m} untuk memimpin. Anda mengisi ★{s}.',
+    nMain: 'Rally utama Anda belum punya pemimpin. Isi kekuatan {h} atau pilih pemimpin lain di Pengaturan.', nMain0: 'Rally utama Anda belum punya pemimpin. Pilih di Pengaturan.', nStars: 'Periksa bintang: {h}. Pemimpin regu ikut rally perlu ★{m} atau lebih.',
+    notEntered: 'Belum diisi', off: 'Nonaktif', unused: 'Tidak dipakai', stars: 'Bintang', power: 'Kekuatan', notOwned: 'Tidak punya',
+    ePower: 'Kekuatan harus berupa angka 0 atau lebih.', ePct: 'Persentase harus dari 0 sampai 100.', eSum: 'Jumlah Infanteri dan Lancer tidak boleh lebih dari 100%.', eCap: 'Pasukan harus dari 1 sampai {n}.', eLast: 'Angka valid terakhir masih dipakai.',
+    okReset: 'Pemimpin dan pasukan diatur ulang', okSquads: 'Regu disalin', okNums: 'Angka disalin. Tempel di catatan agar aman.', copyFail: 'Browser ini memblokir penyalinan',
+    impNone: 'Belum ada yang bisa dibaca. Setiap baris perlu nama pahlawan dengan bintang atau kekuatan.', impDone: 'Pahlawan diperbarui: {n}', cleared: 'Angka pahlawan dihapus',
+    txtHead: 'Regu Bear Trap (pemimpin di depan)', txtTroops: 'Pasukan ikut rally', langTitle: 'Pilih Bahasa Anda', langDesc: 'Anda dapat mengubahnya kapan saja di bagian atas.', langPick: 'Pilih bahasa', recommended: 'Disarankan', langDone: 'Bahasa diubah ke Bahasa Indonesia', basic: 'Dasar', advanced: 'Lanjutan', basicN: 'Hanya bintang', advancedN: 'Bintang dan kekuatan', basicD: 'Ketuk level bintang setiap pahlawan yang Anda miliki. Ketuk bintang yang sama lagi untuk menghapusnya. Pahlawan tanpa bintang tidak akan dimasukkan ke regu.', advancedD: 'Pilih bintang dan tulis kekuatan setiap pahlawan yang Anda miliki, sebagai {x} atau {y}. Pahlawan tanpa kekuatan tidak akan dimasukkan ke regu.', savedN: 'Angka hanya disimpan di perangkat ini.', estimate: 'Perkiraan: mode Dasar mengurutkan pahlawan menurut bintang, lalu generasi yang lebih baru. Untuk regu sesuai kekuatan asli Anda, gunakan mode Lanjutan dan isi kekuatan.', rMissingB: 'Bintang {h} belum diisi.', nMainB: 'Rally utama Anda belum punya pemimpin. Isi bintang {h} atau pilih pemimpin lain di Pengaturan.', modeL: 'Cara mengisi pahlawan', revT: 'Periksa daftar Anda', revD: 'Tidak ada yang disimpan sampai Anda menekan tombol hijau. Angka pahlawan di luar daftar ini tidak berubah.', tOk: 'Cocok', tFix: 'Dikoreksi dari “{h}”', tPick: 'Pilih pahlawan', tDup: 'Tercantum dua kali', tNum: 'Periksa angkanya', skip: 'Lewati baris ini', skipped: 'Dilewati', useN: 'Simpan pahlawan: {n}', back: 'Kembali', noNums: 'Baris tanpa angka, tidak dipakai: {n}', revFix: 'Perbaiki atau lewati dulu baris yang ditandai merah.', revNone: 'Semua baris dilewati, jadi tidak ada yang disimpan.', change: 'Ganti', swapN: 'Jika Anda memilih pahlawan yang sudah memimpin regu lain, kedua regu bertukar pemimpin.', nav: 'Bagian utama'
+  },
+  de: {
+    locale: 'de-DE', eyebrow: 'Staat 2931 • AVG Allianz', title: 'Truppplaner für die Bärenfalle',
+    intro: 'Trage deine Helden einmal ein und erhalte deine Hauptrally und deine Beitrittstrupps mit den Truppenzahlen für jeden Marsch.',
+    tabSquads: 'Trupps', tabHeroes: 'Heldenkraft', tabSetup: 'Einstellungen', entered: 'Helden eingetragen: {a} / {b}',
+    emptyT: 'Noch keine Helden eingetragen', emptyD: 'Trage die Helden ein, die du besitzt. Deine Trupps erscheinen sofort hier.', emptyB: 'Helden eintragen',
+    joinT: 'Beitrittstrupps', joinD: 'Lass den Anführer auf dem ersten Heldenplatz. Wenn du einer Rally beitrittst, zählt nur die erste Expeditionsfähigkeit des ersten Helden.', copySq: 'Trupps als Text kopieren',
+    benchT: 'In keinem Trupp', benchD: 'Eingetragene Helden, die gerade kein Trupp braucht.',
+    heroT: 'Kraft und Sterne der Helden',
+    all: 'Alle', paste: 'Liste einfügen', copyNums: 'Meine Zahlen kopieren', clear: 'Alles löschen', see: 'Meine Trupps ansehen', showing: 'Helden anzeigen',
+    leadT: 'Truppanführer', leadD: 'Die Anführer stehen fest. Jeder weitere Platz geht an deinen stärksten freien Helden des passenden Typs, beginnend mit der Hauptrally.',
+    minStar: 'Mindeststerne für Anführer von Beitrittstrupps', minStarN: 'Ein Anführer darunter wechselt zu den Unterstützungshelden, und sein Trupp bleibt leer.',
+    useJ: 'Jeronimo verwenden?', yes: 'Ja, wenn ich diesen Helden besitze', no: 'Nein, weglassen', jNote: 'Das ändert nur die Helden, nicht die Truppenzahlen.',
+    troopT: 'Truppenzahlen', troopD: 'Alle Trupps nutzen dasselbe Verhältnis. Infanterie und Lanzenträger werden aufgerundet, Schützen füllen den Rest auf.',
+    capJ: 'Truppen pro Beitrittsmarsch', capM: 'Truppen in deinem Hauptrally-Marsch (optional)', capMph: 'Leer zeigt %', reset: 'Anführer und Truppen zurücksetzen',
+    foot: 'Die Trupps richten sich nach der Stärke deiner Helden und deinen Anführern. Dieses Tool berechnet keinen Schaden. Von Fans gemacht; die Spielgrafiken gehören ihrem Eigentümer.',
+    impT: 'Heldenliste einfügen', impD: 'Füge pro Zeile einen Helden mit Name, Sternen und Kraft ein, in beliebiger Reihenfolge. Kleine Tippfehler sind kein Problem. Du prüfst jede Zeile, bevor etwas gespeichert wird.', impOk: 'Liste prüfen',
+    clearT: 'Alle Heldenzahlen löschen?', clearD: 'Das entfernt alle Kraft- und Sternwerte, die du auf diesem Gerät eingetragen hast. Anführer und Truppeneinstellungen bleiben.', cancel: 'Abbrechen', close: 'Schließen',
+    Infantry: 'Infanterie', Lancer: 'Lanzenträger', Marksman: 'Schützen', gen: 'Gen. {n}', epic: 'Episch', main: 'Hauptrally', joiner: 'Beitritt {n}',
+    slot1: 'Platz 1, Anführer', slot2: 'Platz 2', slot3: 'Platz 3', share: 'Truppenanteil', troops: '{n} Truppen', send: 'Zu entsendende Truppen', noneLeft: 'Keiner übrig', noLeader: 'Kein Anführer',
+    rNone: 'Kein Anführer gewählt.', rRepeat: '{h} führt bereits einen anderen Trupp an.', rMissing: 'Keine Kraft für {h} eingetragen.', rOff: '{h} ist ausgeschaltet.', rStars: '{h} braucht ★{m} zum Anführen. Eingetragen: ★{s}.',
+    nMain: 'Deine Hauptrally hat keinen Anführer. Trage die Kraft von {h} ein oder wähle in den Einstellungen einen anderen Anführer.', nMain0: 'Deine Hauptrally hat keinen Anführer. Wähle in den Einstellungen einen aus.', nStars: 'Prüfe die Sterne von: {h}. Anführer von Beitrittstrupps brauchen mindestens ★{m}.',
+    notEntered: 'Leer', off: 'Aus', unused: 'Frei', stars: 'Sterne', power: 'Kraft', notOwned: 'Fehlt mir',
+    ePower: 'Die Kraft muss eine Zahl ab 0 sein.', ePct: 'Prozentwerte müssen zwischen 0 und 100 liegen.', eSum: 'Infanterie und Lanzenträger dürfen zusammen nicht mehr als 100 % ergeben.', eCap: 'Die Truppenzahl muss zwischen 1 und {n} liegen.', eLast: 'Die letzte gültige Zahl wird weiter verwendet.',
+    okReset: 'Anführer und Truppen zurückgesetzt', okSquads: 'Trupps kopiert', okNums: 'Zahlen kopiert. Füge sie zum Sichern in eine Notiz ein.', copyFail: 'Kopieren ist in diesem Browser gesperrt',
+    impNone: 'Es gibt nichts zu lesen. Jede Zeile braucht einen Heldennamen mit Sternen oder Kraft.', impDone: 'Aktualisierte Helden: {n}', cleared: 'Heldenzahlen gelöscht',
+    txtHead: 'Trupps für die Bärenfalle (Anführer zuerst)', txtTroops: 'Truppen pro Beitritt', langTitle: 'Sprache auswählen', langDesc: 'Du kannst sie jederzeit oben ändern.', langPick: 'Sprache auswählen', recommended: 'Empfohlen', langDone: 'Sprache auf Deutsch geändert', basic: 'Einfach', advanced: 'Erweitert', basicN: 'Nur Sterne', advancedN: 'Sterne und Kraft', basicD: 'Tippe bei jedem Helden, den du besitzt, auf seine Sternstufe. Tippe noch einmal auf denselben Stern, um ihn zu löschen. Helden ohne Sterne kommen nie in einen Trupp.', advancedD: 'Wähle bei jedem Helden, den du besitzt, die Sterne und gib die Kraft als {x} oder {y} ein. Helden ohne Kraft kommen nie in einen Trupp.', savedN: 'Die Zahlen werden nur auf diesem Gerät gespeichert.', estimate: 'Schätzung: Der einfache Modus ordnet Helden nach Sternen, dann nach neuerer Generation. Für Trupps nach deiner echten Stärke nutze den erweiterten Modus und gib die Kraft ein.', rMissingB: 'Keine Sterne für {h} gewählt.', nMainB: 'Deine Hauptrally hat keinen Anführer. Wähle die Sterne von {h} oder in den Einstellungen einen anderen Anführer.', modeL: 'Eingabeart für Helden', revT: 'Prüfe deine Liste', revD: 'Gespeichert wird erst, wenn du auf den grünen Knopf drückst. Helden, die nicht in der Liste stehen, behalten ihre Zahlen.', tOk: 'Erkannt', tFix: 'Korrigiert aus „{h}“', tPick: 'Held auswählen', tDup: 'Doppelt', tNum: 'Zahlen prüfen', skip: 'Diese Zeile überspringen', skipped: 'Übersprungen', useN: 'Helden speichern: {n}', back: 'Zurück', noNums: 'Nicht verwendete Zeilen ohne Zahlen: {n}', revFix: 'Korrigiere oder überspringe zuerst die rot markierten Zeilen.', revNone: 'Alle Zeilen sind übersprungen, es gibt nichts zu speichern.', change: 'Ändern', swapN: 'Wenn du einen Helden wählst, der schon einen anderen Trupp anführt, tauschen die beiden Trupps ihre Anführer.', nav: 'Hauptbereiche'
+  },
+  fr: {
+    locale: 'fr-FR', eyebrow: 'État 2931 • Alliance AVG', title: "Créateur d'escouades pour le Piège à ours",
+    intro: 'Saisissez vos héros une seule fois pour obtenir votre ralliement principal et vos escouades de participation, avec les troupes de chaque marche.',
+    tabSquads: 'Escouades', tabHeroes: 'Puissance', tabSetup: 'Réglages', entered: 'Héros saisis : {a} / {b}',
+    emptyT: 'Aucun héros saisi', emptyD: 'Ajoutez les héros que vous possédez. Vos escouades apparaissent ici aussitôt.', emptyB: 'Saisir mes héros',
+    joinT: 'Escouades de participation', joinD: "Gardez le chef dans le premier emplacement de héros. Quand vous rejoignez un ralliement, seule la première compétence d'expédition du premier héros compte.", copySq: 'Copier les escouades en texte',
+    benchT: 'Hors escouade', benchD: "Héros saisis dont aucune escouade n'a besoin pour l'instant.",
+    heroT: 'Puissance et étoiles des héros',
+    all: 'Tous', paste: 'Coller une liste', copyNums: 'Copier mes chiffres', clear: 'Tout effacer', see: 'Voir mes escouades', showing: 'Afficher les héros',
+    leadT: "Chefs d'escouade", leadD: 'Les chefs sont fixes. Chaque autre place revient à votre héros libre le plus fort du bon type, en commençant par le ralliement principal.',
+    minStar: 'Étoiles minimum pour un chef de participation', minStarN: 'Un chef en dessous rejoint les héros de soutien et son escouade reste vide.',
+    useJ: 'Utiliser Jeronimo ?', yes: 'Oui, si je possède ce héros', no: 'Non, ne pas utiliser ce héros', jNote: 'Cela change seulement les héros, pas les troupes.',
+    troopT: 'Nombre de troupes', troopD: "Toutes les escouades utilisent la même répartition. L'infanterie et les lanciers sont arrondis au supérieur, les tireurs d'élite complètent le reste.",
+    capJ: 'Troupes par marche de participation', capM: 'Troupes dans votre marche de ralliement principal (facultatif)', capMph: 'Vide : affiche les %', reset: 'Réinitialiser chefs et troupes',
+    foot: 'Les escouades sont choisies selon la force des héros et vos chefs. Cet outil ne calcule pas les dégâts. Créé par des fans ; les images du jeu appartiennent à leur propriétaire.',
+    impT: 'Coller une liste de héros', impD: "Collez un héros par ligne avec son nom, ses étoiles et sa puissance, dans n'importe quel ordre. Les petites fautes de frappe ne posent pas de problème. Vous vérifiez chaque ligne avant l'enregistrement.", impOk: 'Vérifier la liste',
+    clearT: 'Effacer tous les chiffres des héros ?', clearD: 'Cela supprime toutes les puissances et étoiles saisies sur cet appareil. Vos chefs et vos réglages de troupes sont conservés.', cancel: 'Annuler', close: 'Fermer',
+    Infantry: 'Infanterie', Lancer: 'Lanciers', Marksman: "Tireurs d'élite", gen: 'Gén. {n}', epic: 'Épique', main: 'Ralliement principal', joiner: 'Participation {n}',
+    slot1: 'Place 1, chef', slot2: 'Place 2', slot3: 'Place 3', share: 'Répartition', troops: '{n} troupes', send: 'Troupes à envoyer', noneLeft: 'Aucun libre', noLeader: 'Aucun chef',
+    rNone: 'Aucun chef choisi.', rRepeat: '{h} dirige déjà une autre escouade.', rMissing: 'Puissance non saisie pour {h}.', rOff: '{h} est désactivé.', rStars: '{h} doit avoir ★{m} pour diriger. Valeur saisie : ★{s}.',
+    nMain: "Votre ralliement principal n'a pas de chef. Saisissez la puissance de {h} ou choisissez un autre chef dans Réglages.", nMain0: "Votre ralliement principal n'a pas de chef. Choisissez-en un dans Réglages.", nStars: 'Vérifiez les étoiles de : {h}. Les chefs de participation doivent avoir au moins ★{m}.',
+    notEntered: 'Non saisi', off: 'Désactivé', unused: 'Non utilisé', stars: 'Étoiles', power: 'Puissance', notOwned: 'Non possédé',
+    ePower: 'La puissance doit être un nombre supérieur ou égal à 0.', ePct: 'Les pourcentages doivent être compris entre 0 et 100.', eSum: "L'infanterie et les lanciers ne peuvent pas dépasser 100 % au total.", eCap: 'Le nombre de troupes doit être compris entre 1 et {n}.', eLast: 'Le dernier nombre valide reste utilisé.',
+    okReset: 'Chefs et troupes réinitialisés', okSquads: 'Escouades copiées', okNums: 'Chiffres copiés. Collez-les dans une note pour les conserver.', copyFail: 'La copie est bloquée dans ce navigateur',
+    impNone: 'Rien à lire. Chaque ligne doit contenir un nom de héros avec des étoiles ou une puissance.', impDone: 'Héros mis à jour : {n}', cleared: 'Chiffres des héros effacés',
+    txtHead: 'Escouades du Piège à ours (chef en premier)', txtTroops: 'Troupes de participation', langTitle: 'Choisissez votre langue', langDesc: 'Vous pouvez changer à tout moment en haut.', langPick: 'Choisir la langue', recommended: 'Recommandé', langDone: 'Langue changée en Français', basic: 'Simple', advanced: 'Avancé', basicN: 'Étoiles seulement', advancedN: 'Étoiles et puissance', basicD: "Touchez le niveau d'étoiles de chaque héros que vous possédez. Touchez à nouveau la même étoile pour l'effacer. Les héros sans étoiles ne sont jamais placés dans une escouade.", advancedD: 'Choisissez les étoiles et saisissez la puissance de chaque héros que vous possédez, sous la forme {x} ou {y}. Les héros sans puissance ne sont jamais placés dans une escouade.', savedN: 'Les chiffres sont enregistrés uniquement sur cet appareil.', estimate: 'Estimation : le mode Simple classe les héros par étoiles, puis par génération la plus récente. Pour des escouades selon votre force réelle, utilisez le mode Avancé et saisissez la puissance.', rMissingB: 'Étoiles non choisies pour {h}.', nMainB: "Votre ralliement principal n'a pas de chef. Choisissez les étoiles de {h} ou un autre chef dans Réglages.", modeL: 'Mode de saisie des héros', revT: 'Vérifiez votre liste', revD: "Rien n'est enregistré tant que vous n'appuyez pas sur le bouton vert. Les héros absents de la liste gardent leurs chiffres.", tOk: 'Reconnu', tFix: 'Corrigé depuis « {h} »', tPick: 'Choisissez le héros', tDup: 'En double', tNum: 'Vérifiez les chiffres', skip: 'Ignorer cette ligne', skipped: 'Ignorée', useN: 'Enregistrer les héros : {n}', back: 'Retour', noNums: 'Lignes sans chiffres, non utilisées : {n}', revFix: "Corrigez ou ignorez d'abord les lignes marquées en rouge.", revNone: "Toutes les lignes sont ignorées, il n'y a rien à enregistrer.", change: 'Changer', swapN: 'Si vous choisissez un héros qui dirige déjà une autre escouade, les deux escouades échangent leurs chefs.', nav: 'Sections principales'
+  },
+  it: {
+    locale: 'it-IT', eyebrow: 'Stato 2931 • Alleanza AVG', title: 'Creatore di Squadre per la Trappola per Orsi',
+    intro: 'Inserisci i tuoi eroi una sola volta e ottieni il raduno principale e le squadre di supporto, con le truppe per ogni marcia.',
+    tabSquads: 'Squadre', tabHeroes: 'Potere Eroi', tabSetup: 'Impostazioni', entered: 'Eroi inseriti: {a} / {b}',
+    emptyT: 'Nessun eroe inserito', emptyD: 'Aggiungi gli eroi che possiedi. Le tue squadre appaiono subito qui.', emptyB: 'Inserisci eroi',
+    joinT: 'Squadre per unirsi ai raduni', joinD: 'Tieni il leader nel primo slot eroe. Quando ti unisci a un raduno, conta solo la prima abilità di spedizione del primo eroe.', copySq: 'Copia le squadre come testo',
+    benchT: 'Fuori dalle squadre', benchD: 'Eroi inseriti che al momento non servono a nessuna squadra.',
+    heroT: 'Potere e stelle degli eroi',
+    all: 'Tutti', paste: 'Incolla un elenco', copyNums: 'Copia i miei numeri', clear: 'Cancella tutto', see: 'Vedi le mie squadre', showing: 'Mostra eroi',
+    leadT: 'Leader delle squadre', leadD: 'I leader sono fissi. Ogni altro posto va al tuo eroe libero più forte del tipo giusto, a partire dal raduno principale.',
+    minStar: 'Stelle minime per un leader di supporto', minStarN: 'Un leader con meno stelle passa agli eroi di riserva e la sua squadra resta vuota.',
+    useJ: 'Usare Jeronimo?', yes: 'Sì, se possiedo questo eroe', no: 'No, escludi questo eroe', jNote: 'Cambia solo gli eroi, non le truppe.',
+    troopT: 'Numero di truppe', troopD: 'Tutte le squadre usano la stessa proporzione. Fanteria e Lancieri sono arrotondati per eccesso, i Tiratori completano il resto.',
+    capJ: 'Truppe per marcia di supporto', capM: 'Truppe nella marcia del raduno principale (facoltativo)', capMph: 'Vuoto mostra %', reset: 'Ripristina leader e truppe',
+    foot: 'Le squadre sono scelte in base alla forza degli eroi e ai tuoi leader. Questo strumento non calcola i danni. Creato dai fan; le immagini del gioco appartengono al proprietario.',
+    impT: 'Incolla un elenco di eroi', impD: 'Incolla un eroe per riga con nome, stelle e potere, in qualsiasi ordine. I piccoli errori di battitura non sono un problema. Controlli ogni riga prima di salvare.', impOk: "Controlla l'elenco",
+    clearT: 'Cancellare tutti i numeri degli eroi?', clearD: 'Verranno rimossi tutti i valori di potere e stelle inseriti su questo dispositivo. Leader e truppe restano invariati.', cancel: 'Annulla', close: 'Chiudi',
+    Infantry: 'Fanteria', Lancer: 'Lancieri', Marksman: 'Tiratori', gen: 'Gen. {n}', epic: 'Epico', main: 'Raduno principale', joiner: 'Supporto {n}',
+    slot1: 'Slot 1, leader', slot2: 'Slot 2', slot3: 'Slot 3', share: 'Proporzione', troops: '{n} truppe', send: 'Truppe da inviare', noneLeft: 'Nessuno libero', noLeader: 'Nessun leader',
+    rNone: 'Nessun leader scelto.', rRepeat: '{h} guida già un’altra squadra.', rMissing: 'Potere non inserito per {h}.', rOff: '{h} è disattivato.', rStars: '{h} deve avere ★{m} per guidare. Hai inserito ★{s}.',
+    nMain: 'Il tuo raduno principale non ha un leader. Inserisci il potere di {h} o scegli un altro leader in Impostazioni.', nMain0: 'Il tuo raduno principale non ha un leader. Scegline uno in Impostazioni.', nStars: 'Controlla le stelle di: {h}. I leader di supporto devono avere almeno ★{m}.',
+    notEntered: 'Vuoto', off: 'Disattivato', unused: 'Non usato', stars: 'Stelle', power: 'Potere', notOwned: 'Non ce l’ho',
+    ePower: 'Il potere deve essere un numero pari o superiore a 0.', ePct: 'Le percentuali devono essere tra 0 e 100.', eSum: 'Fanteria e Lancieri non possono superare il 100% in totale.', eCap: 'Le truppe devono essere tra 1 e {n}.', eLast: 'Resta in uso l’ultimo numero valido.',
+    okReset: 'Leader e truppe ripristinati', okSquads: 'Squadre copiate', okNums: 'Numeri copiati. Incollali in una nota per conservarli.', copyFail: 'La copia è bloccata in questo browser',
+    impNone: "Non c'è nulla da leggere. Ogni riga deve contenere il nome di un eroe con stelle o potere.", impDone: 'Eroi aggiornati: {n}', cleared: 'Numeri degli eroi cancellati',
+    txtHead: 'Squadre per la Trappola per Orsi (prima il leader)', txtTroops: 'Truppe di supporto', langTitle: 'Scegli la tua Lingua', langDesc: 'Puoi cambiarla in qualsiasi momento in alto.', langPick: 'Seleziona lingua', recommended: 'Consigliata', langDone: 'Lingua cambiata in Italiano', basic: 'Base', advanced: 'Avanzata', basicN: 'Solo stelle', advancedN: 'Stelle e potere', basicD: 'Tocca il livello di stelle di ogni eroe che possiedi. Tocca di nuovo la stessa stella per cancellarla. Gli eroi senza stelle non vengono mai messi in una squadra.', advancedD: 'Scegli le stelle e scrivi il potere di ogni eroe che possiedi, come {x} o {y}. Gli eroi senza potere non vengono mai messi in una squadra.', savedN: 'I numeri vengono salvati solo su questo dispositivo.', estimate: 'Stima: la modalità Base ordina gli eroi per stelle, poi per generazione più recente. Per squadre basate sulla tua forza reale, usa la modalità Avanzata e inserisci il potere.', rMissingB: 'Stelle non scelte per {h}.', nMainB: 'Il tuo raduno principale non ha un leader. Scegli le stelle di {h} o un altro leader in Impostazioni.', modeL: 'Modalità di inserimento degli eroi', revT: 'Controlla il tuo elenco', revD: "Nulla viene salvato finché non premi il pulsante verde. Gli eroi non presenti nell'elenco mantengono i loro numeri.", tOk: 'Riconosciuto', tFix: 'Corretto da “{h}”', tPick: "Scegli l'eroe", tDup: 'Ripetuto', tNum: 'Controlla i numeri', skip: 'Salta questa riga', skipped: 'Saltata', useN: 'Salva eroi: {n}', back: 'Indietro', noNums: 'Righe senza numeri, non usate: {n}', revFix: 'Prima correggi o salta le righe segnate in rosso.', revNone: "Tutte le righe sono state saltate, quindi non c'è nulla da salvare.", change: 'Cambia', swapN: "Se scegli un eroe che guida già un'altra squadra, le due squadre si scambiano i leader.", nav: 'Sezioni principali'
+  }
+};
+
 (function() {
   const STORE_KEY = 'wos_bear_trap_squads_v1';
+  const LANG_KEY = 'wos_resource_event_stacker_lang_v1'; // same key as the event guide, so one choice covers both pages
   const $ = id => document.getElementById(id);
-  const num = n => n.toLocaleString('en-US');
-  const pct = hundredths => `${hundredths / 100}%`;
-  const squadName = slot => (slot === 0 ? 'Main rally' : `Joiner ${slot}`);
-  const stars = n => `${n} ${n === 1 ? 'star' : 'stars'}`;
+  let lang = 'en';
+  const t = (key, vars = {}) => STRINGS[lang][key].replace(/\{(\w)\}/g, (all, k) => (k in vars ? vars[k] : all));
+  const num = n => n.toLocaleString(STRINGS[lang].locale);
+  const pct = hundredths => `${num(hundredths / 100)}%`;
+  const squadName = slot => (slot === 0 ? t('main') : t('joiner', { n: slot }));
   const freshSetup = () => ({ ...DEFAULT_SETUP, leaders: DEFAULT_SETUP.leaders.slice() });
   const state = { numbers: {}, setup: freshSetup() };
   const rows = {};
+  const NUMBER_FIELDS = ['pct-inf', 'pct-lan', 'cap-join', 'cap-main'];
   let modalAction = null;
+  let modalBack = null;
+  let pickingSlot = 0;
+  let review = [];
   let modalOpener = null;
 
   /* Saved numbers can be blocked or damaged, so check every value that comes back */
@@ -733,13 +1378,14 @@ const PORTRAITS = {
         if (!n) return;
         state.numbers[name] = {
           power: whole(n.power, 1e9) ? n.power : null,
-          star: typeof n.star === 'number' && n.star >= 0 && n.star <= 5 ? n.star : null
+          star: whole(n.star, 5) && n.star > 0 ? n.star : null
         };
       });
       const s = saved.setup || {};
       const known = n => n === NO_HERO || ROSTER.some(h => h.name === n);
       if (Array.isArray(s.leaders) && s.leaders.length === 7 && s.leaders.every(known)) state.setup.leaders = s.leaders;
-      if (typeof s.minStar === 'number' && s.minStar >= 0 && s.minStar <= 5) state.setup.minStar = s.minStar;
+      if (['basic', 'advanced'].includes(s.mode)) state.setup.mode = s.mode;
+      if (whole(s.minStar, 5) && s.minStar > 0) state.setup.minStar = s.minStar;
       if (typeof s.useJeronimo === 'boolean') state.setup.useJeronimo = s.useJeronimo;
       if (whole(s.infantry, 10000) && whole(s.lancer, 10000) && s.infantry + s.lancer <= 10000) {
         state.setup.infantry = s.infantry;
@@ -764,26 +1410,26 @@ const PORTRAITS = {
     const capacity = slot === 0 ? setup.mainCap : setup.joinerCap;
     const counts = capacity ? troopCounts(capacity, setup) : null;
     const share = { Infantry: setup.infantry, Lancer: setup.lancer, Marksman: 10000 - setup.infantry - setup.lancer };
-    return `<p class="troops-label">Troops to send</p><dl class="troops">${TYPES.map(type => `<div><dt class="type ${type}">${type}</dt><dd>${counts ? num(counts[type]) : pct(share[type])}</dd></div>`).join('')}</dl>`;
+    return `<p class="troops-label">${t('send')}</p><dl class="troops">${TYPES.map(type => `<div><dt class="type ${type}">${t(type)}</dt><dd>${counts ? num(counts[type]) : pct(share[type])}</dd></div>`).join('')}</dl>`;
   }
 
   function squadHtml(squad, slot) {
     const title = `<h3 class="card-title">${squadName(slot)}</h3>`;
     if (squad.reason) {
       const why = {
-        none: 'No leader chosen.',
-        repeated: `${squad.leader} already leads another squad.`,
-        missing: `${squad.leader} has no power entered${squad.leader === 'Jeronimo' && !state.setup.useJeronimo ? ' or is switched off' : ''}.`,
-        stars: `${squad.leader} needs ${stars(state.setup.minStar)} to lead. You entered ${stars((state.numbers[squad.leader] || {}).star || 0)}.`
+        none: t('rNone'),
+        repeated: t('rRepeat', { h: squad.leader }),
+        missing: t(squad.leader === 'Jeronimo' && !state.setup.useJeronimo ? 'rOff' : state.setup.mode === 'basic' ? 'rMissingB' : 'rMissing', { h: squad.leader }),
+        stars: t('rStars', { h: squad.leader, m: num(state.setup.minStar), s: num((state.numbers[squad.leader] || {}).star || 0) })
       }[squad.reason];
       return `<article class="card squad empty">${title}<p>${why}</p></article>`;
     }
     const capacity = slot === 0 ? state.setup.mainCap : state.setup.joinerCap;
     return `<article class="card squad${slot === 0 ? ' main' : ''}">
-      <div class="squad-top">${title}<span class="pill-badge">${capacity ? `${num(capacity)} troops` : 'Troop share'}</span></div>
+      <div class="squad-top">${title}<span class="pill-badge">${capacity ? t('troops', { n: num(capacity) }) : t('share')}</span></div>
       <ol class="trio">${squad.heroes.map((hero, i) => `<li class="${i === 0 ? 'lead' : ''}">
-        <span class="slot-tag">${i === 0 ? '1st slot, leader' : i === 1 ? '2nd slot' : '3rd slot'}</span>
-        ${portrait(hero.name)}<b>${hero.name || 'None left'}</b><span class="type ${hero.type}">${hero.type}</span>
+        <span class="slot-tag">${t(`slot${i + 1}`)}</span>
+        ${portrait(hero.name)}<b>${hero.name || t('noneLeft')}</b><span class="type ${hero.type}">${t(hero.type)}</span>
       </li>`).join('')}</ol>
       ${troopsHtml(slot)}
     </article>`;
@@ -791,22 +1437,22 @@ const PORTRAITS = {
 
   function render() {
     const { squads, bench } = buildSquads(state.numbers, state.setup);
-    const entered = ROSTER.filter(({ name }) => state.numbers[name] && state.numbers[name].power !== null);
-    $('entered-pill').textContent = `${entered.length} of ${ROSTER.length} heroes entered`;
+    const entered = ROSTER.filter(({ name }) => isEntered(state.numbers[name], state.setup.mode));
+    $('entered-pill').textContent = t('entered', { a: entered.length, b: ROSTER.length });
     $('squads-empty').classList.toggle('hidden', entered.length > 0);
     $('squads-filled').classList.toggle('hidden', entered.length === 0);
     $('main-squad').innerHTML = squadHtml(squads[0], 0);
     $('joiner-squads').innerHTML = squads.slice(1).map((s, i) => squadHtml(s, i + 1)).join('');
 
+    $('estimate-note').classList.toggle('hidden', state.setup.mode !== 'basic');
     const notes = [];
-    if (squads[0].reason) notes.push(`Your main rally has no leader. Enter ${squads[0].leader || 'a leader'}'s power, or choose another leader under Setup.`);
+    if (squads[0].reason) notes.push(squads[0].leader ? t(state.setup.mode === 'basic' ? 'nMainB' : 'nMain', { h: squads[0].leader }) : t('nMain0'));
     const low = squads.filter(s => s.reason === 'stars').map(s => s.leader);
-    if (low.length) notes.push(`Check the stars for ${low.join(', ')}. Joiner leaders need ${stars(state.setup.minStar)} or more.`);
+    if (low.length) notes.push(t('nStars', { h: low.join(', '), m: num(state.setup.minStar) }));
     $('squad-notice').innerHTML = `<ul>${notes.map(n => `<li>${n}</li>`).join('')}</ul>`;
     $('squad-notice').classList.toggle('hidden', !notes.length);
 
     $('bench-card').classList.toggle('hidden', !bench.length);
-    $('bench-desc').textContent = 'Heroes you entered that no squad needs right now.';
     $('bench').innerHTML = bench.map(name => `<span>${portrait(name)}${name}</span>`).join('');
 
     const place = {};
@@ -815,7 +1461,7 @@ const PORTRAITS = {
       const has = entered.some(h => h.name === name);
       const off = name === 'Jeronimo' && !state.setup.useJeronimo;
       rows[name].row.classList.toggle('blank', !has);
-      rows[name].where.textContent = place[name] || (!has ? 'Not entered' : off ? 'Switched off' : 'Not used');
+      rows[name].where.textContent = place[name] || t(!has ? 'notEntered' : off ? 'off' : 'unused');
       rows[name].where.classList.toggle('in', Boolean(place[name]));
     });
     return squads;
@@ -825,9 +1471,9 @@ const PORTRAITS = {
 
   function squadsText() {
     const { squads } = buildSquads(state.numbers, state.setup);
-    const lines = squads.map((s, slot) => (s.reason ? null : `${squadName(slot)}: ${s.heroes.map(h => h.name || `no ${h.type}`).join(', ')}`)).filter(Boolean);
+    const lines = squads.map((s, slot) => (s.reason ? null : `${squadName(slot)}: ${s.heroes.map(h => h.name || `${t(h.type)} (${t('noneLeft')})`).join(', ')}`)).filter(Boolean);
     const c = troopCounts(state.setup.joinerCap, state.setup);
-    return ['Bear Trap squads (leader first)', ...lines, `Joiner troops: ${TYPES.map(t => `${num(c[t])} ${t}`).join(', ')}`].join('\n');
+    return [t('txtHead'), ...lines, `${t('txtTroops')}: ${TYPES.map(type => `${t(type)} ${num(c[type])}`).join(', ')}`].join('\n');
   }
 
   /* ---------- Hero list ---------- */
@@ -837,81 +1483,117 @@ const PORTRAITS = {
       row.className = 'hero-row';
       row.dataset.type = type;
       row.innerHTML = `${portrait(name)}
-        <div class="hero-id"><b>${name}</b><span class="type ${type}">${type}</span><span class="gen">${gen ? `Gen ${gen}` : 'Epic'}</span><span class="where"></span></div>
-        <label for="star-${i}"><span class="sr-only">${name} </span>Stars<input id="star-${i}" type="text" inputmode="decimal" autocomplete="off" enterkeyhint="next" placeholder="0–5"></label>
-        <label for="power-${i}"><span class="sr-only">${name} </span>Power<input id="power-${i}" type="text" autocomplete="off" enterkeyhint="next" placeholder="Not owned"></label>
+        <div class="hero-id"><b>${name}</b><span class="type ${type}" data-t="${type}"></span><span class="gen" data-gen="${gen}"></span><span class="where"></span></div>
+        <div class="star-pick" role="group">${[1, 2, 3, 4, 5].map(n => `<button type="button" data-star="${n}" aria-label="${name} ★${n}">★</button>`).join('')}</div>
+        <label class="power-box" for="power-${i}"><span class="sr-only">${name} </span><span data-t="power"></span><input id="power-${i}" type="text" autocomplete="off" enterkeyhint="next"></label>
         <p class="error row-error hidden" role="alert"></p>`;
-      const [star, power] = row.querySelectorAll('input');
-      const error = row.querySelector('.row-error');
-      rows[name] = { row, star, power, error, where: row.querySelector('.where') };
-      const read = () => {
-        const s = parseDecimal(star.value, 5);
-        const p = parsePower(power.value);
-        star.setAttribute('aria-invalid', Number.isNaN(s));
-        power.setAttribute('aria-invalid', Number.isNaN(p));
-        error.textContent = Number.isNaN(p) ? 'Power must be a number, 0 or more.' : Number.isNaN(s) ? 'Stars must be from 0 to 5.' : '';
-        error.classList.toggle('hidden', !error.textContent);
-        state.numbers[name] = { star: Number.isNaN(s) ? null : s, power: Number.isNaN(p) ? null : p };
+      const power = row.querySelector('input');
+      const starButtons = [...row.querySelectorAll('[data-star]')];
+      state.numbers[name] = state.numbers[name] || { star: null, power: null };
+      rows[name] = { row, starButtons, power, error: row.querySelector('.row-error'), where: row.querySelector('.where') };
+      row.querySelector('.star-pick').addEventListener('click', e => {
+        const button = e.target.closest('[data-star]');
+        if (!button) return;
+        const n = Number(button.dataset.star);
+        state.numbers[name].star = state.numbers[name].star === n ? null : n;
+        showStars(name);
         update();
-      };
-      [star, power].forEach((input, col) => {
-        input.addEventListener('input', read);
-        input.addEventListener('blur', () => { if (input.getAttribute('aria-invalid') !== 'true') fillRow(name); });
-        input.addEventListener('keydown', e => {
-          if (e.key !== 'Enter') return;
-          e.preventDefault();
-          const boxes = [...document.querySelectorAll('#hero-list .hero-row:not(.hidden) input')];
-          const next = boxes[boxes.indexOf(input) + (col === 0 ? 1 : 2)] || null;
-          if (next) next.focus(); else input.blur();
-        });
+      });
+      power.addEventListener('input', () => {
+        const p = parsePower(power.value);
+        power.setAttribute('aria-invalid', Number.isNaN(p));
+        showRowError(name);
+        state.numbers[name].power = Number.isNaN(p) ? null : p;
+        update();
+      });
+      power.addEventListener('blur', () => fillRow(name));
+      power.addEventListener('keydown', e => {
+        if (e.key !== 'Enter') return;
+        e.preventDefault();
+        const boxes = [...document.querySelectorAll('#hero-list .hero-row:not(.hidden) input')];
+        const next = boxes[boxes.indexOf(power) + 1];
+        if (next) next.focus(); else power.blur();
       });
       $('hero-list').appendChild(row);
     });
   }
 
+  function showRowError(name) {
+    const { power, error } = rows[name];
+    const wrong = power.getAttribute('aria-invalid') === 'true';
+    error.textContent = wrong ? t('ePower') : '';
+    error.classList.toggle('hidden', !wrong);
+  }
+
+  function showStars(name) {
+    const { star } = state.numbers[name];
+    rows[name].starButtons.forEach((button, i) => {
+      button.classList.toggle('on', i < star);
+      button.setAttribute('aria-pressed', i + 1 === star);
+    });
+  }
+
   function fillRow(name) {
-    const n = state.numbers[name] || {};
-    const { star, power } = rows[name];
-    if (star.getAttribute('aria-invalid') !== 'true') star.value = n.star === null || n.star === undefined ? '' : String(n.star);
-    if (power.getAttribute('aria-invalid') !== 'true') power.value = n.power === null || n.power === undefined ? '' : num(n.power);
+    const { power } = rows[name];
+    showStars(name);
+    if (power.getAttribute('aria-invalid') !== 'true') power.value = state.numbers[name].power === null ? '' : num(state.numbers[name].power);
   }
 
   function fillAllRows() {
     ROSTER.forEach(({ name }) => {
-      [rows[name].star, rows[name].power].forEach(el => el.setAttribute('aria-invalid', 'false'));
-      rows[name].error.classList.add('hidden');
+      rows[name].power.setAttribute('aria-invalid', 'false');
+      showRowError(name);
       fillRow(name);
     });
   }
 
   /* ---------- Setup ---------- */
   function buildSetup() {
-    $('leader-inputs').innerHTML = state.setup.leaders.map((_, slot) => `<div class="field-box"><label for="leader-${slot}">${squadName(slot)}</label><select id="leader-${slot}"></select></div>`).join('');
-    state.setup.leaders.forEach((_, slot) => $(`leader-${slot}`).addEventListener('change', e => {
-      state.setup.leaders[slot] = e.target.value;
+    $('leader-inputs').innerHTML = state.setup.leaders.map((_, slot) => `<div class="field-box"><span class="field-label" data-slot="${slot}"></span><button type="button" class="leader-btn" id="leader-${slot}"></button></div>`).join('');
+    state.setup.leaders.forEach((_, slot) => $(`leader-${slot}`).addEventListener('click', () => { pickingSlot = slot; openModal('leader'); }));
+    $('leader-body').addEventListener('click', e => {
+      const card = e.target.closest('[data-hero]');
+      if (!card) return;
+      const { leaders } = state.setup;
+      const other = card.dataset.hero ? leaders.indexOf(card.dataset.hero) : -1;
+      if (other >= 0) leaders[other] = leaders[pickingSlot]; // already leading elsewhere: the two squads swap leaders
+      leaders[pickingSlot] = card.dataset.hero;
       fillLeaders();
       update();
-    }));
+      closeModal();
+    });
     $('use-jeronimo').addEventListener('change', e => { state.setup.useJeronimo = e.target.value === 'yes'; update(); });
-    ['min-star', 'pct-inf', 'pct-lan', 'cap-join', 'cap-main'].forEach(id => {
+    $('min-star').innerHTML = [1, 2, 3, 4, 5].map(n => `<option value="${n}">★${n}</option>`).join('');
+    $('min-star').addEventListener('change', e => { state.setup.minStar = Number(e.target.value); update(); });
+    NUMBER_FIELDS.forEach(id => {
       $(id).addEventListener('input', readSetup);
       $(id).addEventListener('blur', () => { if (!readSetup()) fillSetup(); });
     });
     $('reset-setup').addEventListener('click', () => {
-      state.setup = freshSetup();
+      state.setup = { ...freshSetup(), mode: state.setup.mode };
       fillSetup();
       update();
-      showToast('Leaders and troops reset');
+      showToast(t('okReset'));
     });
   }
 
   function fillLeaders() {
-    const { leaders } = state.setup;
-    leaders.forEach((leader, slot) => {
-      const option = h => `<option value="${h.name}"${leaders.includes(h.name) && h.name !== leader ? ' disabled' : ''}>${h.name} (${h.type})</option>`;
-      $(`leader-${slot}`).innerHTML = `<option value="">No leader</option>${ROSTER.map(option).join('')}`;
-      $(`leader-${slot}`).value = leader;
+    state.setup.leaders.forEach((leader, slot) => {
+      const button = $(`leader-${slot}`);
+      button.innerHTML = `${leader ? portrait(leader) : '<span class="portrait none" aria-hidden="true">–</span>'}<span class="leader-text"><b>${leader || t('noLeader')}</b>${leader ? `<span class="type ${typeOf(leader)}">${t(typeOf(leader))}</span>` : ''}</span><span class="change">${t('change')}</span>`;
+      button.setAttribute('aria-label', `${squadName(slot)}: ${leader || t('noLeader')}. ${t('change')}`);
     });
+  }
+
+  function fillLeaderChoices() {
+    const { leaders } = state.setup;
+    const card = hero => {
+      const slot = hero.name ? leaders.indexOf(hero.name) : -1;
+      const star = hero.name && state.numbers[hero.name].star;
+      const chosen = leaders[pickingSlot] === hero.name;
+      return `<button type="button" class="pick${chosen ? ' active' : ''}" data-hero="${hero.name}" aria-pressed="${chosen}">${hero.name ? portrait(hero.name) : '<span class="portrait none" aria-hidden="true">–</span>'}<b>${hero.name || t('noLeader')}</b><small>${slot >= 0 ? squadName(slot) : star ? `★${star}` : ''}</small></button>`;
+    };
+    $('leader-body').innerHTML = `<p>${t('swapN')}</p>${TYPES.map(type => `<h3 class="type ${type}">${t(type)}</h3><div class="pick-grid">${ROSTER.filter(h => h.type === type).map(card).join('')}</div>`).join('')}<div class="pick-grid none-row">${card({ name: NO_HERO })}</div>`;
   }
 
   function fillSetup() {
@@ -919,12 +1601,12 @@ const PORTRAITS = {
     fillLeaders();
     $('use-jeronimo').value = s.useJeronimo ? 'yes' : 'no';
     $('min-star').value = String(s.minStar);
-    $('pct-inf').value = String(s.infantry / 100);
-    $('pct-lan').value = String(s.lancer / 100);
+    $('pct-inf').value = num(s.infantry / 100);
+    $('pct-lan').value = num(s.lancer / 100);
     $('pct-mar').textContent = pct(10000 - s.infantry - s.lancer);
     $('cap-join').value = num(s.joinerCap);
     $('cap-main').value = s.mainCap ? num(s.mainCap) : '';
-    ['min-star', 'pct-inf', 'pct-lan', 'cap-join', 'cap-main'].forEach(id => $(id).setAttribute('aria-invalid', 'false'));
+    NUMBER_FIELDS.forEach(id => $(id).setAttribute('aria-invalid', 'false'));
     $('setup-error').classList.add('hidden');
   }
 
@@ -932,27 +1614,25 @@ const PORTRAITS = {
   function readSetup() {
     const s = state.setup;
     const wrong = {};
-    const minStar = parseDecimal($('min-star').value, 5);
-    if (minStar === null || Number.isNaN(minStar)) wrong['min-star'] = 'Lowest stars must be from 0 to 5.'; else s.minStar = minStar;
     const inf = parseDecimal($('pct-inf').value, 100);
     const lan = parseDecimal($('pct-lan').value, 100);
     const okShare = v => v !== null && !Number.isNaN(v);
-    if (!okShare(inf)) wrong['pct-inf'] = 'Percentages must be from 0 to 100.';
-    if (!okShare(lan)) wrong['pct-lan'] = 'Percentages must be from 0 to 100.';
+    if (!okShare(inf)) wrong['pct-inf'] = t('ePct');
+    if (!okShare(lan)) wrong['pct-lan'] = t('ePct');
     if (okShare(inf) && okShare(lan)) {
       const a = Math.round(inf * 100);
       const b = Math.round(lan * 100);
-      if (a + b > 10000) wrong['pct-inf'] = wrong['pct-lan'] = 'Infantry and Lancer cannot add up to more than 100%.';
+      if (a + b > 10000) wrong['pct-inf'] = wrong['pct-lan'] = t('eSum');
       else { s.infantry = a; s.lancer = b; }
       $('pct-mar').textContent = a + b > 10000 ? '–' : pct(10000 - a - b);
     }
     const join = parsePower($('cap-join').value, 1e7);
-    if (!join) wrong['cap-join'] = 'Troops per joiner march must be from 1 to 10,000,000.'; else s.joinerCap = join;
+    if (!join) wrong['cap-join'] = t('eCap', { n: num(1e7) }); else s.joinerCap = join;
     const main = parsePower($('cap-main').value, 1e7);
-    if (main === 0 || Number.isNaN(main)) wrong['cap-main'] = 'Main rally troops must be from 1 to 10,000,000, or blank.'; else s.mainCap = main;
-    ['min-star', 'pct-inf', 'pct-lan', 'cap-join', 'cap-main'].forEach(id => $(id).setAttribute('aria-invalid', Boolean(wrong[id])));
+    if (main === 0 || Number.isNaN(main)) wrong['cap-main'] = t('eCap', { n: num(1e7) }); else s.mainCap = main;
+    NUMBER_FIELDS.forEach(id => $(id).setAttribute('aria-invalid', Boolean(wrong[id])));
     const messages = [...new Set(Object.values(wrong))];
-    $('setup-error').textContent = messages.length ? `${messages.join(' ')} The last valid number is still in use.` : '';
+    $('setup-error').textContent = messages.length ? `${messages.join(' ')} ${t('eLast')}` : '';
     $('setup-error').classList.toggle('hidden', !messages.length);
     const first = Object.keys(wrong)[0];
     if (first) $(first).closest('.field-box').appendChild($('setup-error')); // keep the message next to the field
@@ -1003,26 +1683,44 @@ const PORTRAITS = {
     showToast.timer = setTimeout(() => el.classList.remove('show'), 2400);
   }
 
+  /* What each popup shows: title, main button (text, colour, action) and what the left button does */
+  const MODALS = {
+    import: { title: () => t('impT'), ok: ['impOk', 'btn-green', () => readImport()], focus: 'import-text' },
+    review: { title: () => t('revT'), ok: [null, 'btn-green', () => saveReview()], back: () => showModal('import') },
+    clear: { title: () => t('clearT'), ok: ['clear', 'btn-red', () => runClear()] },
+    lang: { title: () => t('langTitle') },
+    leader: { title: () => squadName(pickingSlot) }
+  };
+
+  function showModal(kind) {
+    const { title, ok, back, focus } = MODALS[kind];
+    if (kind === 'lang') fillLanguages();
+    if (kind === 'leader') fillLeaderChoices();
+    $('modal-title').textContent = title();
+    Object.keys(MODALS).forEach(k => $(`${k}-body`).classList.toggle('hidden', k !== kind));
+    $('modal').querySelector('.modal-card').classList.toggle('wide-card', kind === 'review' || kind === 'leader');
+    modalBack = back || closeModal;
+    modalAction = ok ? ok[2] : null;
+    $('modal-cancel').textContent = t(back ? 'back' : ok ? 'cancel' : 'close');
+    $('modal-ok').className = `btn ${ok ? ok[1] : 'hidden'}`;
+    if (ok && ok[0]) $('modal-ok').textContent = t(ok[0]);
+    $('modal').querySelector('.modal-body-scroll').scrollTop = 0;
+    $(focus || 'modal-cancel').focus({ preventScroll: true });
+  }
+
   function openModal(kind) {
-    const importing = kind === 'import';
     modalOpener = document.activeElement;
-    modalAction = importing ? runImport : runClear;
-    $('modal-title').textContent = importing ? 'Paste a hero list' : 'Clear all hero numbers?';
-    $('import-body').classList.toggle('hidden', !importing);
-    $('clear-body').classList.toggle('hidden', importing);
     $('import-error').classList.add('hidden');
     $('import-text').value = '';
-    $('modal-ok').textContent = importing ? 'Use these numbers' : 'Clear all';
-    $('modal-ok').className = `btn ${importing ? 'btn-green' : 'btn-red'}`;
     const el = $('modal');
     el.style.paddingTop = '';
     el.style.paddingBottom = '';
     el.classList.remove('hidden');
+    showModal(kind);
     placeOnScreen((above, below) => {
       el.style.paddingTop = `${above + 10}px`;
       el.style.paddingBottom = `${Math.max(below + 16, coveredStrip())}px`;
     });
-    (importing ? $('import-text') : $('modal-cancel')).focus({ preventScroll: true });
   }
 
   function closeModal() {
@@ -1030,29 +1728,106 @@ const PORTRAITS = {
     if (modalOpener) modalOpener.focus({ preventScroll: true });
   }
 
-  function runImport() {
-    const { found, bad } = parseList($('import-text').value);
-    const count = Object.keys(found).length;
-    if (bad.length || !count) {
-      $('import-error').textContent = bad.length
-        ? `Nothing was changed. Check the stars or power for ${bad.join(', ')}.`
-        : 'No known hero names found. Each line needs a hero name, stars and power.';
-      $('import-error').classList.remove('hidden');
+  /* ---------- Pasted lists: read, let the person check every line, then save ---------- */
+  function readImport() {
+    const { rows: read, skipped } = parseList($('import-text').value);
+    $('import-error').textContent = read.length ? '' : t('impNone');
+    $('import-error').classList.toggle('hidden', read.length > 0);
+    if (!read.length) return;
+    review = read.map(r => ({ ...r, first: r.hero, hero: r.hero || '', skip: false, badPower: false }));
+    const names = ROSTER.map(h => h.name).sort();
+    $('review-rows').innerHTML = review.map((r, i) => `<div class="review-row" data-row="${i}">
+      <div class="review-line"><q></q><span class="pill-badge"></span></div>
+      <div class="review-edit"><span class="review-pic"></span>
+        <select aria-label="${t('tPick')}"><option value="">${t('tPick')}</option><option value="skip">${t('skip')}</option>${names.map(n => `<option>${n}</option>`).join('')}</select>
+        <div class="star-pick" role="group" aria-label="${t('stars')}">${[1, 2, 3, 4, 5].map(n => `<button type="button" data-star="${n}" aria-label="★${n}">★</button>`).join('')}</div>
+        <input type="text" autocomplete="off" aria-label="${t('power')}" placeholder="${t('power')}">
+      </div></div>`).join('');
+    review.forEach((r, i) => {
+      const row = $('review-rows').children[i];
+      row.querySelector('q').textContent = r.line; // pasted text is shown as text, never as HTML
+      row.querySelector('select').value = r.hero;
+      row.querySelector('input').value = r.power === null ? '' : num(r.power);
+    });
+    $('review-skipped').classList.toggle('hidden', !skipped.length);
+    $('review-skipped').querySelector('summary').textContent = t('noNums', { n: skipped.length });
+    $('review-skipped').querySelector('ul').replaceChildren(...skipped.map(line => Object.assign(document.createElement('li'), { textContent: line })));
+    $('review-error').classList.add('hidden');
+    showModal('review');
+    showReview();
+  }
+
+  /* Marks every line and returns the number of lines that still need the person */
+  function showReview() {
+    const count = {};
+    review.forEach(r => { if (!r.skip && r.hero) count[r.hero] = (count[r.hero] || 0) + 1; });
+    let open = 0;
+    review.forEach((r, i) => {
+      const row = $('review-rows').children[i];
+      const mark = r.skip ? ['skipped', ''] : !r.hero ? ['tPick', 'red'] : count[r.hero] > 1 ? ['tDup', 'red']
+        : r.badPower || (r.star === null && r.power === null) || r.unsure ? ['tNum', 'red']
+          : r.hero === r.first && !r.exact ? ['tFix', 'amber'] : ['tOk', 'green'];
+      if (mark[1] === 'red') open += 1;
+      row.className = `review-row ${mark[1]}${r.skip ? ' off' : ''}`;
+      const badge = row.querySelector('.pill-badge');
+      badge.className = `pill-badge ${mark[1]}`;
+      badge.textContent = t(mark[0], { h: r.typed });
+      row.querySelector('.review-pic').innerHTML = portrait(r.skip ? '' : r.hero);
+      row.querySelectorAll('[data-star]').forEach((b, k) => { b.classList.toggle('on', k < r.star); b.setAttribute('aria-pressed', k + 1 === r.star); });
+      row.querySelector('input').setAttribute('aria-invalid', r.badPower);
+    });
+    $('modal-ok').textContent = t('useN', { n: review.filter(r => !r.skip && r.hero).length });
+    if (!open) $('review-error').classList.add('hidden');
+    return open;
+  }
+
+  function editReview(e) {
+    const row = e.target.closest('.review-row');
+    if (!row) return;
+    const r = review[Number(row.dataset.row)];
+    if (e.type === 'change' && e.target.matches('select')) {
+      r.skip = e.target.value === 'skip';
+      r.hero = r.skip ? '' : e.target.value;
+    } else if (e.type === 'input' && e.target.matches('input')) {
+      const power = parsePower(e.target.value);
+      r.badPower = Number.isNaN(power);
+      r.power = r.badPower ? null : power;
+      r.unsure = false;
+    } else if (e.type === 'click' && e.target.matches('[data-star]')) {
+      const n = Number(e.target.dataset.star);
+      r.star = r.star === n ? null : n;
+      r.unsure = false;
+    } else return;
+    showReview();
+  }
+
+  function saveReview() {
+    const used = review.filter(r => !r.skip && r.hero);
+    if (showReview() || !used.length) {
+      $('review-error').textContent = t(used.length ? 'revFix' : 'revNone');
+      $('review-error').classList.remove('hidden');
+      const first = $('review-rows').querySelector('.review-row.red');
+      if (first) first.scrollIntoView({ block: 'center' });
       return;
     }
-    Object.assign(state.numbers, found);
+    used.forEach(r => { // a missing number never erases one that is already there
+      if (r.star !== null) state.numbers[r.hero].star = r.star;
+      if (r.power !== null) state.numbers[r.hero].power = r.power;
+    });
+    if (used.some(r => r.power !== null)) setMode('advanced');
+    else if (state.setup.mode === 'advanced' && !ROSTER.some(h => isEntered(state.numbers[h.name], 'advanced'))) setMode('basic');
     fillAllRows();
     update();
     closeModal();
-    showToast(`${count} ${count === 1 ? 'hero' : 'heroes'} updated`);
+    showToast(t('impDone', { n: used.length }));
   }
 
   function runClear() {
-    state.numbers = {};
+    ROSTER.forEach(({ name }) => { state.numbers[name] = { star: null, power: null }; });
     fillAllRows();
     update();
     closeModal();
-    showToast('Hero numbers cleared');
+    showToast(t('cleared'));
   }
 
   function copyText(text, done) {
@@ -1066,7 +1841,59 @@ const PORTRAITS = {
     try { ok = document.execCommand('copy'); } catch (e) { /* reported below */ }
     area.remove();
     if (back) back.focus({ preventScroll: true });
-    showToast(ok ? done : 'Copying is blocked in this browser');
+    showToast(ok ? done : t('copyFail'));
+  }
+
+  function setMode(mode) {
+    state.setup.mode = mode;
+    $('hero-list').classList.toggle('basic', mode === 'basic');
+    $('mode-desc').textContent = t(`${mode}D`, { x: num(1234567), y: `${num(1.23)}M` });
+    document.querySelectorAll('[data-mode]').forEach(b => {
+      b.classList.toggle('active', b.dataset.mode === mode);
+      b.setAttribute('aria-pressed', b.dataset.mode === mode);
+    });
+  }
+
+  /* ---------- Language ---------- */
+  function browserLanguage() {
+    const code = (navigator.language || 'en').toLowerCase().slice(0, 2);
+    return STRINGS[code] ? code : 'en';
+  }
+
+  function savedLanguage() {
+    let code = null;
+    try { code = localStorage.getItem(LANG_KEY); } catch (e) { /* use the browser's language */ }
+    return STRINGS[code] ? code : browserLanguage();
+  }
+
+  function fillLanguages() {
+    const mine = browserLanguage();
+    const ordered = [...LANGUAGES.filter(l => l.code === mine), ...LANGUAGES.filter(l => l.code !== mine)];
+    $('lang-grid').innerHTML = ordered.map(l => `<button type="button" lang="${l.code}" data-lang="${l.code}" aria-pressed="${l.code === lang}" class="lang-option-card${l.code === lang ? ' active' : ''}${l.code === mine ? ' is-recommended' : ''}">
+      <span class="lang-option-left"><span class="lang-flag">${l.flag}</span><span><span class="lang-native">${l.native}</span><span class="lang-sub">${l.label}</span></span></span>
+      ${l.code === mine ? `<span class="lang-rec-tag">${t('recommended')}</span>` : ''}</button>`).join('');
+  }
+
+  function applyLanguage(code) {
+    lang = code;
+    document.documentElement.lang = lang;
+    document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+    document.title = `${t('title')} — ${t('eyebrow')}`;
+    document.querySelectorAll('[data-t]').forEach(el => { el.textContent = t(el.dataset.t); });
+    document.querySelectorAll('[data-gen]').forEach(el => { el.textContent = el.dataset.gen === '0' ? t('epic') : t('gen', { n: el.dataset.gen }); });
+    document.querySelectorAll('[data-slot]').forEach(el => { el.textContent = squadName(Number(el.dataset.slot)); });
+    document.querySelectorAll('nav').forEach(el => el.setAttribute('aria-label', t('nav')));
+    $('lang-name').textContent = LANGUAGES.find(l => l.code === lang).native;
+    $('open-lang').setAttribute('aria-label', `${t('langPick')}: ${$('lang-name').textContent}`);
+    $('type-filters').setAttribute('aria-label', t('showing'));
+    $('modal-x').setAttribute('aria-label', t('close'));
+    $('import-text').setAttribute('aria-label', t('impT'));
+    $('cap-main').placeholder = t('capMph');
+    ROSTER.forEach(({ name }) => { rows[name].power.placeholder = t('notOwned'); showRowError(name); fillRow(name); });
+    $('mode-tray').setAttribute('aria-label', t('modeL'));
+    setMode(state.setup.mode);
+    fillSetup();
+    render();
   }
 
   function switchTab(tab) {
@@ -1082,9 +1909,7 @@ const PORTRAITS = {
     load();
     buildHeroList();
     buildSetup();
-    fillAllRows();
-    fillSetup();
-    render();
+    applyLanguage(savedLanguage());
     document.querySelectorAll('[data-tab]').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
     document.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.go)));
     $('type-filters').addEventListener('click', e => {
@@ -1093,28 +1918,41 @@ const PORTRAITS = {
       document.querySelectorAll('#type-filters .chip-btn').forEach(b => b.classList.toggle('active', b === chip));
       ROSTER.forEach(h => rows[h.name].row.classList.toggle('hidden', chip.dataset.type !== 'all' && chip.dataset.type !== h.type));
     });
-    $('copy-squads').addEventListener('click', () => copyText(squadsText(), 'Squads copied'));
-    $('copy-heroes').addEventListener('click', () => copyText(ROSTER.map(({ name }) => {
-      const n = state.numbers[name] || {};
-      return [name, n.star ?? '', n.power ?? ''].join('\t');
-    }).join('\n'), 'Numbers copied. Paste them into a note to keep them safe.'));
+    $('copy-squads').addEventListener('click', () => copyText(squadsText(), t('okSquads')));
+    $('copy-heroes').addEventListener('click', () => copyText(ROSTER.filter(({ name }) => state.numbers[name].star || state.numbers[name].power !== null).map(({ name }) => {
+      const { star, power } = state.numbers[name];
+      return [name, star ? `★${star}` : '', power ?? ''].filter(v => v !== '').join(' ');
+    }).join('\n'), t('okNums')));
     $('open-import').addEventListener('click', () => openModal('import'));
+    document.querySelectorAll('[data-mode]').forEach(b => b.addEventListener('click', () => { setMode(b.dataset.mode); update(); }));
+    $('go-advanced').addEventListener('click', () => { setMode('advanced'); update(); switchTab('heroes'); });
+    $('open-lang').addEventListener('click', () => openModal('lang'));
     $('open-clear').addEventListener('click', () => openModal('clear'));
     $('modal-ok').addEventListener('click', () => modalAction());
-    ['modal-x', 'modal-cancel'].forEach(id => $(id).addEventListener('click', closeModal));
-    $('modal').addEventListener('click', e => { if (e.target === $('modal')) closeModal(); });
+    $('lang-grid').addEventListener('click', e => {
+      const card = e.target.closest('[data-lang]');
+      if (!card) return;
+      applyLanguage(card.dataset.lang);
+      try { localStorage.setItem(LANG_KEY, lang); } catch (err) { /* the choice lasts until the page closes */ }
+      closeModal();
+      showToast(t('langDone'));
+    });
+    $('modal-x').addEventListener('click', closeModal);
+    $('modal-cancel').addEventListener('click', () => modalBack());
+    ['click', 'change', 'input'].forEach(type => $('review-rows').addEventListener(type, editReview));
+    $('modal').addEventListener('click', e => { if (e.target === $('modal') && $('review-body').classList.contains('hidden')) closeModal(); });
     document.addEventListener('keydown', e => {
       if ($('modal').classList.contains('hidden')) return;
       if (e.key === 'Escape') closeModal();
       if (e.key === 'Tab') {
-        const stops = [...$('modal').querySelectorAll('button, textarea')].filter(el => el.offsetParent);
+        const stops = [...$('modal').querySelectorAll('button, textarea, select, input, summary')].filter(el => el.offsetParent);
         const edge = e.shiftKey ? stops[0] : stops[stops.length - 1];
         if (document.activeElement === edge) { e.preventDefault(); (e.shiftKey ? stops[stops.length - 1] : stops[0]).focus(); }
       }
     });
     reserveCoveredStrip();
     window.addEventListener('resize', reserveCoveredStrip);
-    switchTab(Object.values(state.numbers).some(n => n.power !== null) ? 'squads' : 'heroes');
+    switchTab(Object.values(state.numbers).some(n => isEntered(n, state.setup.mode)) ? 'squads' : 'heroes');
   }
 
   init();

@@ -7,10 +7,10 @@ const path = require('path');
 
 const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
 const code = html.slice(html.indexOf('/* SQUAD LOGIC START'), html.indexOf('/* SQUAD LOGIC END'));
-const { ROSTER, DEFAULT_SETUP, buildSquads, troopCounts, parsePower, parseDecimal, parseList } =
-  new Function(`${code}; return { ROSTER, DEFAULT_SETUP, buildSquads, troopCounts, parsePower, parseDecimal, parseList };`)();
+const { ROSTER, DEFAULT_SETUP, buildSquads, troopCounts, parsePower, parseDecimal, parseList, matchName } =
+  new Function(`${code}; return { ROSTER, DEFAULT_SETUP, buildSquads, troopCounts, parsePower, parseDecimal, parseList, matchName };`)();
 
-const setup = change => ({ ...DEFAULT_SETUP, ...change });
+const setup = change => ({ ...DEFAULT_SETUP, mode: 'advanced', ...change });
 const all = change => {
   const numbers = {};
   ROSTER.forEach((h, i) => { numbers[h.name] = { power: 1000 - i, star: 5 }; }); // roster order = strongest first
@@ -38,6 +38,13 @@ const tests = {
     const only = { Mia: { power: 1, star: 5 }, Gatot: { power: null, star: 5 }, Bradley: { power: 0, star: 1 } };
     assert.deepStrictEqual(buildSquads(only, setup()).squads[0].heroes.map(h => h.name), ['Mia', null, 'Bradley']);
   },
+  'basic mode ranks by stars, then newer generation, and ignores power'() {
+    const numbers = all({ Gatot: { power: 9e6, star: 4 }, Edith: { power: null, star: 5 }, Bradley: { power: 9e6, star: null } });
+    const { squads, bench } = buildSquads(numbers, setup({ mode: 'basic' }));
+    assert.strictEqual(names(squads[0]), 'Mia Edith Wayne');
+    assert.ok(!bench.includes('Bradley'));
+    assert.strictEqual(squads.flatMap(s => s.heroes).some(h => h.name === 'Bradley'), false);
+  },
   'equal powers follow roster order'() {
     const { squads } = buildSquads(all({ Gatot: { power: 7, star: 5 }, Edith: { power: 999, star: 5 }, Hector: { power: 999, star: 5 } }), setup());
     assert.strictEqual(squads[0].heroes[1].name, 'Edith');
@@ -64,18 +71,50 @@ const tests = {
     assert.deepStrictEqual(troopCounts(3, setup({ infantry: 5000, lancer: 5000 })), { Infantry: 2, Lancer: 1, Marksman: 0 });
   },
   'power and stars can be typed in common ways'() {
-    [['1,234,567', 1234567], ['1.234.567', 1234567], ['1 234 567', 1234567], ['3.77M', 3770000], ['3,77m', 3770000], ['950k', 950000], ['0', 0], ['', null]]
+    [['1,234,567', 1234567], ['1.234.567', 1234567], ['1 234 567', 1234567], ['3.77M', 3770000], ['3,77m', 3770000], ['950k', 950000], ['١٬٢٣٤٬٥٦٧', 1234567], ['１２３', 123], ['0', 0], ['', null]]
       .forEach(([text, value]) => assert.strictEqual(parsePower(text), value, text));
     ['-5', 'abc', '1,2,3', '2000000000'].forEach(text => assert.ok(Number.isNaN(parsePower(text)), text));
     assert.strictEqual(parseDecimal('4,4', 5), 4.4);
     assert.ok(Number.isNaN(parseDecimal('6', 5)));
   },
-  'lists pasted from the sheet, its CSV file and this page are read'() {
-    const want = { Mia: { star: 5, power: 1234567 }, Jeronimo: { star: 1.2, power: 0 } };
+  'lists in many layouts are read the same way'() {
     ['Mia\tLancer\t3\t5.0\t1,234,567\nGeronimo\tInfantry\t1\t1.2\t0',
+      'Hero\tType\tGen\tStar Level\tPower\nMia\tLancer\t3\t5\t1,234,567\nJeronimo\tInfantry\t1\t1\t0',
       ',Mia,Lancer,3,5.0,"1,234,567",3,Main rally,OK\n,Geronimo,Infantry,1,1.2,0,28,Unassigned,OK',
-      'Mia\t5\t1234567\nJeronimo\t1.2\t0'].forEach(text => assert.deepStrictEqual(parseList(text), { found: want, bad: [] }));
-    assert.deepStrictEqual(parseList('Mia\t9\t5').bad, ['Mia']);
+      'Name,Power,Stars\nMia,1234567,5\nJeronimo,0,1',
+      'Mia\t5\t1234567\nJeronimo\t1.2\t0', 'Mia 5 1,234,567\nJeronimo 1 0', 'Mia 1234567 5\nJeronimo 1 0', '5 1.234.567 mia\n1 0 JERONIMO',
+      'Mia ★5 1234567\nJeronimo ★1 0', 'Mia ★★★★★ 1234567\nJeronimo ★☆☆☆☆ 0', 'Mia: 5 stars, power 1,234,567\nJeronimo - 1 star - 0',
+      '1. Mia Lancer gen 3 5★ 1,234,567\nJeronimo 1 star 0'.replace('1. ', ''), 'Mia | 5 | 1234567\nJeronimo | 1 | 0', 'Mia;5;1.234.567\r\nJeronimo;1;0'
+    ].forEach(text => {
+      const { rows } = parseList(text);
+      assert.deepStrictEqual(rows.map(r => [r.hero, r.star, r.power, r.unsure]), [['Mia', 5, 1234567, false], ['Jeronimo', 1, 0, false]], text);
+    });
+    assert.deepStrictEqual(parseList('Mia 4').rows.map(r => [r.star, r.power]), [[4, null]]);
+    assert.deepStrictEqual(parseList('Mia 3.77M').rows.map(r => [r.star, r.power, r.unsure]), [[null, 3770000, false]]);
+    assert.deepStrictEqual(parseList('My heroes\n\nMia 4').skipped, ['My heroes']);
+  },
+  'misspelled names find the right hero and are marked as corrected'() {
+    [['Hendric', 'Hendrik'], ['hendrick', 'Hendrik'], ['Hendirk', 'Hendrik'], ['Seo yoon', 'Seo-yoon'], ['Seoyoon', 'Seo-yoon'], ['SEO-YUN', 'Seo-yoon'], ['wuming', 'Wu Ming'], ['Geronimo', 'Jeronimo'],
+      ['Jeronymo', 'Jeronimo'], ['Jassar', 'Jasser'], ['Jesse', 'Jessie'], ['Bradly', 'Bradley'], ['Natalya', 'Natalia'], ['Renée', 'Renee'], ['Nora', 'Norah'], ['Alonzo', 'Alonso'], ['Phily', 'Philly'],
+      ['헨드릭', 'Hendrik'], ['ヘンドリック', 'Hendrik'], ['無名', 'Wu Ming'], ['هيندريك', 'Hendrik']]
+      .forEach(([typed, hero]) => assert.strictEqual(matchName(typed).hero, hero, typed));
+    assert.strictEqual(matchName('Hendric').exact, false);
+    ROSTER.forEach(({ name }) => {
+      assert.deepStrictEqual(matchName(name.toUpperCase()), { hero: name, exact: true });
+      if (name.length < 5) return;
+      for (let i = 0; i < name.length; i += 1) { // any single missing, wrong or doubled letter: right hero or no hero, never another one
+        [name.slice(0, i) + name.slice(i + 1), `${name.slice(0, i)}x${name.slice(i + 1)}`, name.slice(0, i) + name[i] + name.slice(i)].forEach(typo => {
+          assert.ok([name, null].includes(matchName(typo).hero), `${typo} became ${matchName(typo).hero}`);
+        });
+      }
+    });
+  },
+  'unclear names and numbers are left for the person to settle'() {
+    ['Xavier', 'Bob', 'M', ''].forEach(typed => assert.strictEqual(matchName(typed).hero, null, typed));
+    assert.strictEqual(matchName('Lyna').hero, 'Lynn');
+    assert.strictEqual(parseList('Mia Gatot 5').rows[0].hero, null);
+    ['Mia 9 1234567', 'Mia 9', 'Mia,5,123,456', 'Mia 5 4 1234567', 'Mia 5 12', 'Mia -5', 'Mia\tLancer\t3\t7\t1234567', 'Mia 5 99999999999']
+      .forEach(text => assert.strictEqual(parseList(text).rows[0].unsure, true, text));
   }
 };
 
