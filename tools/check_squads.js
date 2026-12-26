@@ -7,8 +7,8 @@ const path = require('path');
 
 const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
 const code = html.slice(html.indexOf('/* SQUAD LOGIC START'), html.indexOf('/* SQUAD LOGIC END'));
-const { ROSTER, RATIOS, REFERENCE, DEFAULT_SETUP, buildSquads, troopCounts, parsePower, parseDecimal, parseList, matchName, makeCode, readCode, CODE_HEROES } =
-  new Function(`${code}; return { ROSTER, RATIOS, REFERENCE, DEFAULT_SETUP, buildSquads, troopCounts, parsePower, parseDecimal, parseList, matchName, makeCode, readCode, CODE_HEROES };`)();
+const { ROSTER, RATIOS, REFERENCE, DEFAULT_SETUP, buildSquads, troopCounts, parsePower, parseDecimal, parseList, matchName, makeCode, readCode, CODE_HEROES, nameProblem } =
+  new Function(`${code}; return { ROSTER, RATIOS, REFERENCE, DEFAULT_SETUP, buildSquads, troopCounts, parsePower, parseDecimal, parseList, matchName, makeCode, readCode, CODE_HEROES, nameProblem };`)();
 
 const setup = change => ({ ...DEFAULT_SETUP, mode: 'advanced', ...change });
 const all = change => {
@@ -133,7 +133,7 @@ const tests = {
         numbers[h.name] = { star: n % 6 || null, power: n % 4 ? (n * n * 97) % 1e9 : n % 8 ? 0 : null };
       });
       const mine = {
-        name: ['XPRO Bear Squad', '곰 사냥 1팀', 'فريق الدب', '🐻 BT1-Team', 'x'][round % 5],
+        name: ['XPRO Bear Squad', '곰 사냥 1팀', 'فريق الدب', 'Bear BT1-Team', 'x'][round % 5],
         numbers,
         setup: setup({ leaders: ['Jessie', '', 'Mia', 'Reina', 'Hendrik', 'Jeronimo', ''], minStar: round % 5 + 1, useJeronimo: round % 2 === 0, ownRatio: true, infantry: round, lancer: 10000 - round * 3, joinerCap: 1 + round * 33000, mainCap: round % 3 ? 1e7 : null })
       };
@@ -148,6 +148,16 @@ const tests = {
     const numbers = all();
     const read = readCode(makeCode({ name: 'a', numbers, setup: setup({ mode: 'basic' }) }));
     assert.ok(Object.values(read.numbers).every(n => n.power === null && n.star === 5));
+  },
+  'setup names with offensive words, links, contact details or odd signs are refused, also with common tricks'() {
+    ['XPRO Bear Squad', 'Bear Trap 1', 'Team 2931', 'JP - 1', 'AVG Alliance #1', 'Mia & Hector', 'Dr. Bear', 'S.V.S. Team', 'Scunthorpe', 'Essex Bears', 'Dickson', 'Assassin Squad', 'Kill the Bear', '곰 사냥 1팀', '猎熊一队', '熊罠チーム', 'Ayı Takımı', 'فريق الدب', 'Équipe Ours', 'Bärenjäger', 'Mga Oso', ...ROSTER.map(h => h.name)]
+      .forEach(name => assert.strictEqual(nameProblem(name), null, name));
+    ['stupid', 's t u p i d', 'st up id', 'stuuupid', 'STUPID', '5tup1d', 'ѕtuріd', 'ｓｔｕｐｉｄ', 'you stupid bear', 'kill yourself', 'idiota', 'idiot', '笨蛋', '笨 蛋', '멍청이', 'デブ', 'غبي', 'الغبي', 'aptal', 'bodoh', 'cretino', 'gago', 'dummkopf', 'abruti']
+      .forEach(name => assert.strictEqual(nameProblem(name), 'word', name));
+    ['evil.com', 'evil . com', 'evil dot com', 'https evil', 'www evil', 'discord abc', '09171234567', '0917 123 4567'].forEach(name => assert.strictEqual(nameProblem(name), 'contact', name));
+    ['http://evil', '<b>x', 'a@b', 'a_b', 'a\\b', '🖕', 'a\u202eb', 'a\u200bb', 'a*b', '"x"', '`x`', 'e\u0301\u0301\u0301\u0301\u0301'].forEach(name => assert.strictEqual(nameProblem(name), 'signs', name));
+    const hostile = readCode(makeCode({ name: '<script>alert(1)</script>', numbers: all(), setup: setup() }));
+    assert.deepStrictEqual([hostile.name, hostile.nameHidden, hostile.numbers.Hendrik.power], ['', true, 1000]);
   },
   'damaged, newer and hostile codes are refused or made harmless'() {
     const mine = { name: 'XPRO', numbers: all(), setup: setup() };

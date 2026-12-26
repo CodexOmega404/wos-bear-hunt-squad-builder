@@ -25,6 +25,12 @@ Until someone enters heroes, the Squads tab shows a labelled example: XPRO's squ
 
 A code (`BT1-` plus letters and digits) holds a named setup: stars, leaders, star minimum and troop settings, plus power levels in Advanced mode. There is no server, so the code itself is the data. It is not encrypted. `makeCode` writes it and `readCode` checks it, and the person sees what is inside before it replaces anything.
 
+A setup name comes from another person, so `nameProblem` checks it when a code is made and again when it is opened. It allows letters, numbers and simple punctuation, and refuses links, contact details and the words in `BLOCKED`. A refused name is hidden and the squads still load. No word list catches everything. Word sources: [List of Dirty, Naughty, Obscene, and Otherwise Bad Words](https://github.com/LDNOOBW/List-of-Dirty-Naughty-Obscene-and-Otherwise-Bad-Words) (CC BY 4.0, shortened and extended), glin-profanity (ISC) and indonesian-badwords (MIT).
+
+The page's security policy (the `Content-Security-Policy` line) lets it load its fonts and nothing else.
+
+Copied texts must fit one in-game chat message: 500 characters, 11 line breaks, and only emojis the game has.
+
 `CODE_HEROES` numbers the heroes. Add new heroes at the end and never reorder it, or old codes break.
 
 ## Languages

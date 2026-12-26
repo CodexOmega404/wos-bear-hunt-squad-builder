@@ -10,6 +10,10 @@ const pageFile = path.join(__dirname, '..', 'index.html');
 const shots = process.argv[2];
 const LANGS = ['en', 'ko', 'zh', 'ja', 'es', 'pt', 'tr', 'ar', 'id', 'de', 'fr', 'it'];
 const problems = [];
+const html = fs.readFileSync(pageFile, 'utf8');
+const logic = html.slice(html.indexOf('/* SQUAD LOGIC START'), html.indexOf('/* SQUAD LOGIC END'));
+const { ROSTER, DEFAULT_SETUP, makeCode } = new Function(`${logic}; return { ROSTER, DEFAULT_SETUP, makeCode };`)();
+const hostileCode = makeCode({ name: '<img onerror=hacked=1 src=evil>', numbers: Object.fromEntries(ROSTER.map(h => [h.name, { star: 5, power: 1000 }])), setup: DEFAULT_SETUP });
 const server = http.createServer((req, res) => {
   res.setHeader('Content-Type', 'text/html; charset=utf-8');
   res.end(fs.readFileSync(pageFile));
@@ -18,6 +22,7 @@ const server = http.createServer((req, res) => {
 async function checkWidth(browser, base, width) {
   const context = await browser.newContext({ viewport: { width, height: 800 }, hasTouch: width < 700, isMobile: width < 700 });
   context.setDefaultTimeout(5000);
+  await context.addInitScript(() => { document.execCommand = () => { window.copied = document.activeElement.value; return true; }; });
   const page = await context.newPage();
   page.on('pageerror', error => problems.push(`${width}px: ${error.message}`));
   await page.goto(base);
@@ -147,11 +152,24 @@ async function checkWidth(browser, base, width) {
     await tab('squads');
     const squadsShown = () => page.$$eval('.trio b', list => list.map(b => b.textContent).join());
     const before = await squadsShown();
+    await page.click('#copy-squads');
+    const squadText = await page.evaluate(() => window.copied);
     await page.click('#tab-squads [data-open="share"]');
     if (!await page.isDisabled('#modal-ok')) problems.push(`${where}: a code without a name`);
-    await page.fill('#share-name', '<b>XPRO</b> Bear Squad');
+    for (const bad of ['<b>XPRO</b>', 'visit evil.com', 'n4z1']) {
+      await page.fill('#share-name', bad);
+      if (!await page.isDisabled('#modal-ok') || await page.inputValue('#share-code') || !await page.isVisible('#share-error')) problems.push(`${where}: the name ${bad} gets a code`);
+    }
+    await look('name-refused');
+    await page.fill('#share-name', 'XPRO Bear Squad');
     const code = await page.inputValue('#share-code');
     await look('share');
+    /* Copied texts have to fit one in-game chat message: 500 characters, 11 line breaks and no emoji the game lacks */
+    await page.click('#copy-invite');
+    const invite = await page.evaluate(() => window.copied);
+    [['squads', squadText], ['code message', invite]].forEach(([what, text]) => {
+      if (!text || text.length > 500 || text.split('\n').length > 12 || /\p{Extended_Pictographic}/u.test(text)) problems.push(`${where}: the copied ${what} does not fit the game chat`);
+    });
     await page.click('#modal-x');
     await tab('heroes');
     await page.click('#open-clear');
@@ -165,13 +183,23 @@ async function checkWidth(browser, base, width) {
     await look('code');
     await page.fill('#code-text', `hi ${code} bye`);
     await page.click('#modal-ok');
-    if (await page.textContent('#modal-title') !== '<b>XPRO</b> Bear Squad') problems.push(`${where}: setup name is wrong before use`);
+    if (await page.textContent('#modal-title') !== 'XPRO Bear Squad') problems.push(`${where}: setup name is wrong before use`);
     if (await page.isVisible('#squads-empty') || !await page.isVisible('#reference-note')) problems.push(`${where}: the code was used before the yes`);
     await look('apply');
     await page.click('#modal-ok');
     if (await squadsShown() !== before) problems.push(`${where}: squads differ after using the code`);
-    if (await page.textContent('#setup-name') !== '<b>XPRO</b> Bear Squad' || !await page.isVisible('#setup-name')) problems.push(`${where}: setup name is not shown`);
+    if (await page.textContent('#setup-name') !== 'XPRO Bear Squad' || !await page.isVisible('#setup-name')) problems.push(`${where}: setup name is not shown`);
+    if (!await page.isVisible('#setup-name-from')) problems.push(`${where}: nothing says who wrote the name`);
     await look('named');
+
+    /* A code built without this page, with a name that is not allowed: the name is hidden and the squads still load */
+    await page.click('#tab-squads [data-open="code"]');
+    await page.fill('#code-text', hostileCode);
+    await page.click('#modal-ok');
+    if (/evil|script/i.test(await page.innerText('#modal')) || !await page.isVisible('#apply-name-note')) problems.push(`${where}: a hostile name is shown`);
+    await look('name-hidden');
+    await page.click('#modal-ok');
+    if (await page.isVisible('#setup-name') || await page.evaluate(() => window.hacked)) problems.push(`${where}: a hostile name survives`);
 
     /* Leaders: picking one who already leads swaps the two squads */
     await tab('setup');
