@@ -2393,7 +2393,8 @@ const STRINGS = {
     document.querySelectorAll('[data-open]').forEach(b => b.addEventListener('click', () => openModal(b.dataset.open)));
     $('share-name').addEventListener('input', showCode);
     $('share-code').addEventListener('focus', () => $('share-code').select());
-    $('copy-invite').addEventListener('click', () => copyText([state.name, $('share-code').value, `${t('codeHow')} ${SITE}`].join('\n'), t('okInvite')));
+    /* The code comes last, after a space: the game chat can drop a line break, and then neither the link nor the code is damaged */
+    $('copy-invite').addEventListener('click', () => copyText([state.name, `${t('codeHow')} ${SITE} `, $('share-code').value].join('\n'), t('okInvite')));
     $('copy-backup').addEventListener('click', () => copyText([state.name, makeCode(state)].filter(Boolean).join('\n'), t('okCode')));
     $('open-lang').addEventListener('click', () => openModal('lang'));
     $('open-clear').addEventListener('click', () => openModal('clear'));

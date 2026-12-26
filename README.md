@@ -29,7 +29,7 @@ A setup name comes from another person, so `nameProblem` checks it when a code i
 
 The page's security policy (the `Content-Security-Policy` line) lets it load its fonts and nothing else.
 
-Copied texts must fit one in-game chat message: 500 characters, 11 line breaks, and only emojis the game has.
+Copied texts must fit one in-game chat message: 500 characters, 10 line breaks (the game drops the 11th), and only emojis the game has.
 
 `CODE_HEROES` numbers the heroes. Add new heroes at the end and never reorder it, or old codes break.
 

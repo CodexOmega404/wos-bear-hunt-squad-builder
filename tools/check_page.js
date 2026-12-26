@@ -12,7 +12,7 @@ const LANGS = ['en', 'ko', 'zh', 'ja', 'es', 'pt', 'tr', 'ar', 'id', 'de', 'fr',
 const problems = [];
 const html = fs.readFileSync(pageFile, 'utf8');
 const logic = html.slice(html.indexOf('/* SQUAD LOGIC START'), html.indexOf('/* SQUAD LOGIC END'));
-const { ROSTER, DEFAULT_SETUP, makeCode } = new Function(`${logic}; return { ROSTER, DEFAULT_SETUP, makeCode };`)();
+const { ROSTER, DEFAULT_SETUP, makeCode, readCode } = new Function(`${logic}; return { ROSTER, DEFAULT_SETUP, makeCode, readCode };`)();
 const hostileCode = makeCode({ name: '<img onerror=hacked=1 src=evil>', numbers: Object.fromEntries(ROSTER.map(h => [h.name, { star: 5, power: 1000 }])), setup: DEFAULT_SETUP });
 const server = http.createServer((req, res) => {
   res.setHeader('Content-Type', 'text/html; charset=utf-8');
@@ -164,11 +164,12 @@ async function checkWidth(browser, base, width) {
     await page.fill('#share-name', 'XPRO Bear Squad');
     const code = await page.inputValue('#share-code');
     await look('share');
-    /* Copied texts have to fit one in-game chat message: 500 characters, 11 line breaks and no emoji the game lacks */
+    /* Copied texts have to fit one in-game chat message: 500 characters, 10 line breaks (the game drops the 11th) and no emoji the game lacks */
     await page.click('#copy-invite');
     const invite = await page.evaluate(() => window.copied);
+    if (readCode(invite).name !== 'XPRO Bear Squad' || readCode(invite.replace(/\n/g, '')).name !== 'XPRO Bear Squad') problems.push(`${where}: the code message breaks when the chat drops its line breaks`);
     [['squads', squadText], ['code message', invite]].forEach(([what, text]) => {
-      if (!text || text.length > 500 || text.split('\n').length > 12 || /\p{Extended_Pictographic}/u.test(text)) problems.push(`${where}: the copied ${what} does not fit the game chat`);
+      if (!text || text.length > 500 || text.split('\n').length > 11 || /\p{Extended_Pictographic}/u.test(text)) problems.push(`${where}: the copied ${what} does not fit the game chat`);
     });
     await page.click('#modal-x');
     await tab('heroes');
